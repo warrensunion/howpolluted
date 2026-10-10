@@ -1,0 +1,86 @@
+[
+ {
+  "name": "01-loader",
+  "ms": 24000,
+  "frames": 422,
+  "fps": 17.6
+ },
+ {
+  "name": "02-circle-hover",
+  "ms": 3000,
+  "frames": 115,
+  "fps": 38.3
+ },
+ {
+  "name": "03-enter-reveal",
+  "ms": 16000,
+  "frames": 494,
+  "fps": 30.9
+ },
+ {
+  "name": "04-start-hover",
+  "ms": 2000,
+  "frames": 53,
+  "fps": 26.5
+ },
+ {
+  "name": "05-start-to-scene1",
+  "ms": 25000,
+  "frames": 684,
+  "fps": 27.4
+ },
+ {
+  "name": "06-scene1-cursor",
+  "ms": 8000,
+  "frames": 254,
+  "fps": 31.8
+ },
+ {
+  "name": "08-chapter1-play",
+  "ms": 1000,
+  "frames": 166,
+  "fps": 166
+ },
+ {
+  "name": "09-chapter1-next",
+  "ms": 14000,
+  "frames": 430,
+  "fps": 30.7
+ },
+ {
+  "name": "10-chapter2-play",
+  "ms": 1000,
+  "frames": 44,
+  "fps": 44
+ },
+ {
+  "name": "11-chapter2-next",
+  "ms": 14000,
+  "frames": 352,
+  "fps": 25.1
+ },
+ {
+  "name": "12-chapter3-play",
+  "ms": 1000,
+  "frames": 179,
+  "fps": 179
+ },
+ {
+  "name": "13-chapter3-next",
+  "ms": 14000,
+  "frames": 647,
+  "fps": 46.2
+ },
+ {
+  "name": "14-chapter4-play",
+  "ms": 1000,
+  "frames": 185,
+  "fps": 185
+ },
+ {
+  "name": "15-chapter4-next",
+  "ms": 14000,
+  "frames": 499,
+  "fps": 35.6
+ }
+]

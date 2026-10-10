@@ -69,7 +69,7 @@ for (const seg of segs) {
   const act = await analyse(files, 'activity');
   report[seg] = { frames: files.length, moving: spans(act), activity: act.map((v) => +v.toFixed(2)) };
   if (/circle|reveal|loader/.test(seg)) {
-    report[seg].paperWidthMidRow = (await analyse(files, 'track', { row: 0.5, threshold: 600 })).map((v) => +v.toFixed(3));
+    report[seg].paperWidthRow30 = (await analyse(files, 'track', { row: 0.3, threshold: 600 })).map((v) => +v.toFixed(3));
   }
   console.log(seg, JSON.stringify(report[seg].moving));
 }
