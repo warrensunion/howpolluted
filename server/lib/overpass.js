@@ -10,7 +10,7 @@ export const SOURCE = {
   license: 'ODbL 1.0',
 };
 
-const ENDPOINTS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+const ENDPOINTS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
 const ROADS = 'motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|service|motorway_link|trunk_link|primary_link|secondary_link|tertiary_link';
 const MAJOR = /^(motorway|trunk|primary|secondary)(_link)?$/;
 const RAIL = 'rail|light_rail|tram|subway';
@@ -19,7 +19,7 @@ const AIRPORT_SEARCH_M = 8000;
 
 export function overpassQuery(lat, lon, radiusM) {
   const at = `${lat},${lon}`;
-  return `[out:json][timeout:15];
+  return `[out:json][timeout:20];
 (
   way(around:${radiusM},${at})[highway~"^(${ROADS})$"];
   way(around:${radiusM},${at})[railway~"^(${RAIL})$"];
@@ -100,7 +100,7 @@ export function measureOsm(data, lat, lon, radiusM) {
   };
 }
 
-export async function fetchOsm(lat, lon, radiusM, { fetch: fetchImpl = fetch, timeoutMs = 12000 } = {}) {
+export async function fetchOsm(lat, lon, radiusM, { fetch: fetchImpl = fetch, timeoutMs = 9000 } = {}) {
   const body = `data=${encodeURIComponent(overpassQuery(lat, lon, radiusM))}`;
   let last = 'OpenStreetMap could not be reached';
   for (const url of ENDPOINTS) {

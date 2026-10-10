@@ -3,6 +3,6 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "functions": {
-    "api/*.js": { "maxDuration": 20, "includeFiles": "data/**" }
+    "api/*.js": { "maxDuration": 30, "includeFiles": "data/**" }
   }
 }

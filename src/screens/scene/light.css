@@ -1,0 +1,34 @@
+/* Light: the sky canvas behind the night plate; the plate's own empty sky is
+   cut away with a mask so the drawn stars show through above the skyline. */
+.li { position: absolute; inset: 0; overflow: hidden; background: #232a44; }
+.li-back { position: absolute; inset: -24px; }
+.li-sky { position: absolute; inset: 0; width: 100%; height: 100%; }
+.li-plate {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 60%;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, transparent 52%, #000 66%);
+  mask-image: linear-gradient(180deg, transparent 0%, transparent 52%, #000 66%);
+}
+.li.is-failed .li-plate { -webkit-mask-image: none; mask-image: none; filter: grayscale(0.4) brightness(0.85); }
+.li-tally {
+  position: absolute;
+  top: 28px;
+  right: 32px;
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: var(--r-pill);
+  background: var(--paper);
+  box-shadow: 0 0 0 1.5px var(--ink);
+  font: 700 14px/1.2 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.li-tally-n { font: 900 20px/1 var(--font-display); font-stretch: 125%; }
+.sc.is-done .li-tally { opacity: 0; transition: opacity 0.4s; }
+@media (max-width: 640px) { .li-tally { top: 108px; left: 14px; right: auto; font-size: 12px; } }

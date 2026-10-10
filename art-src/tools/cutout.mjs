@@ -76,10 +76,32 @@ for (const job of JOBS) {
     };
 
     if (job.kind === 'plate' || job.kind === 'texture') {
+      // The horizon, measured: the first row (from 25% down) from which the
+      // rows stay close to the colour of the bottom third of the plate - the
+      // top of the ground or the water, under any hills on the skyline.
+      // Scenes put their ground band below it.
+      let horizon = null;
+      if (job.kind === 'plate') {
+        const px = g.getImageData(0, 0, W, H).data;
+        const rows = [];
+        for (let y = 0; y < H; y++) {
+          let r = 0, gg = 0, b = 0;
+          for (let x = 0; x < W; x += 4) { const i = (y * W + x) * 4; r += px[i]; gg += px[i + 1]; b += px[i + 2]; }
+          const n = Math.ceil(W / 4);
+          rows.push([r / n, gg / n, b / n]);
+        }
+        const ground = [0, 1, 2].map((c) => rows.slice(Math.round(H * 0.67)).reduce((s2, row) => s2 + row[c], 0) / (H - Math.round(H * 0.67)));
+        const dist = (row) => Math.hypot(row[0] - ground[0], row[1] - ground[1], row[2] - ground[2]);
+        for (let y = Math.round(H * 0.25); y < Math.round(H * 0.8); y++) {
+          let ok = true;
+          for (let k = y; k < y + 12; k++) if (dist(rows[k]) > 22) { ok = false; break; }
+          if (ok) { horizon = y / H; break; }
+        }
+      }
       const sizes = job.kind === 'plate' ? [[2560, ''], [1280, '-1280']] : [[job.size, '']];
       for (const [long, suffix] of sizes) {
         const r = resized(c, long);
-        out.push({ rel: `${job.kind === 'plate' ? 'plates' : 'fx'}/${job.src.replace(/^(plate|fx)-/, '')}${suffix}.webp`, url: webp(r), w: r.width, h: r.height });
+        out.push({ rel: `${job.kind === 'plate' ? 'plates' : 'fx'}/${job.src.replace(/^(plate|fx)-/, '')}${suffix}.webp`, url: webp(r), w: r.width, h: r.height, ...(horizon !== null ? { horizon: +horizon.toFixed(4) } : {}) });
       }
       return out;
     }
@@ -176,14 +198,17 @@ for (const job of JOBS) {
       const small = resized(r, 360);
       const k = small.width / r.width;
       const [ax, ay] = anchorOf(x0, y0, x1, y1);
-      out.push({ rel: `${job.prefix}-${String(i + 1).padStart(2, '0')}.webp`, url: webp(small, 0.9), w: small.width, h: small.height, anchor: [Math.round(ax * k), Math.round(ay * k)] });
+      let opaque = 0;
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) opaque += p[(y * W + x) * 4 + 3] / 255;
+      const fill = opaque / ((x1 - x0 + 1) * (y1 - y0 + 1));
+      out.push({ rel: `${job.prefix}-${String(i + 1).padStart(2, '0')}.webp`, url: webp(small, 0.9), w: small.width, h: small.height, anchor: [Math.round(ax * k), Math.round(ay * k)], fill: +fill.toFixed(3) });
     });
     return out;
   }, { data, job });
 
   for (const o of res) {
     save(o.rel, o.url);
-    manifest[o.rel] = { w: o.w, h: o.h, kind: job.kind, ...(o.anchor ? { anchor: o.anchor } : {}) };
+    manifest[o.rel] = { w: o.w, h: o.h, kind: job.kind, ...(o.anchor ? { anchor: o.anchor, fill: o.fill } : {}), ...(o.horizon !== undefined ? { horizon: o.horizon } : {}) };
   }
   // A sheet regenerated with fewer blobs must not leave stale sprites behind.
   if (job.kind === 'sheet') {

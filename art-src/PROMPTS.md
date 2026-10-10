@@ -123,3 +123,43 @@ File: `art-src/gen/fg-snow.png` - 2026-10-10T09:01Z, 1.7 min
 > A foreground framing layer for a snowfield scene, isolated on a perfectly flat, uniform, solid pure magenta background (#FF00FF), with no shadow, no glow, no halo, no vignette and no gradient on the background (the magenta is keyed out to transparency later, so nothing in the art itself may be magenta). Snow-capped slate rocks, dry pale grass tufts poking through snow and small snowdrifts along the bottom edge and the bottom-left and bottom-right corners, rising highest at the far left and far right edges (about 40% of the height) and lowest in the middle (about 10%). The centre and the whole top half are completely empty flat magenta.
 >
 > Art direction: Flat hand-inked illustration in the style of a 1970s French bande dessinee / Moebius-like storybook: clean even-weight dark ink outlines (#2b2d3a, never pure black), flat pastel fills with no gradients except a soft sky, shading done only with ink hatching and stipple, a visible warm paper grain. Palette limited to paper #f1ede5, slate #60657c, blush #f3e2dc, mint #c0e4c8, leaf #78b69b, teal #6eacb2, rose rock #a86a6a, crystal blue #c0d5e9. Calm, quiet, slightly melancholic, no people, no faces, no text, no letters, no logos, no signatures, no watermark.
+
+## fg-water (1536x1024)
+
+File: `art-src/gen/fg-water.png` - 2026-10-10T09:03Z, 1.4 min
+
+> A foreground framing layer for a lakeshore scene, isolated on a perfectly flat, uniform, solid pure magenta background (#FF00FF), with no shadow, no glow, no halo, no vignette and no gradient on the background (the magenta is keyed out to transparency later, so nothing in the art itself may be magenta). Inked reeds, cattails, lily pads and a few rounded shoreline rocks along the bottom edge and the bottom-left and bottom-right corners, rising highest at the far left and far right edges (about 45% of the height) and lowest in the middle (about 10%). The centre and the whole top half are completely empty flat magenta.
+>
+> Art direction: Flat hand-inked illustration in the style of a 1970s French bande dessinee / Moebius-like storybook: clean even-weight dark ink outlines (#2b2d3a, never pure black), flat pastel fills with no gradients except a soft sky, shading done only with ink hatching and stipple, a visible warm paper grain. Palette limited to paper #f1ede5, slate #60657c, blush #f3e2dc, mint #c0e4c8, leaf #78b69b, teal #6eacb2, rose rock #a86a6a, crystal blue #c0d5e9. Calm, quiet, slightly melancholic, no people, no faces, no text, no letters, no logos, no signatures, no watermark.
+
+## trash-sheet-1 (1536x1024)
+
+File: `art-src/gen/trash-sheet-1.png` - 2026-10-10T09:03Z, 1.5 min
+
+> A sprite sheet of litter, 12 separate items in a loose 4 columns x 3 rows grid with generous empty space between every item, each item complete and not touching any other or the edges, isolated on a perfectly flat, uniform, solid pure magenta background (#FF00FF), with no shadow, no glow, no halo, no vignette and no gradient on the background (the magenta is keyed out to transparency later, so nothing in the art itself may be magenta): a clear plastic water bottle lying on its side, a crushed aluminium soda can, a white plastic shopping bag crumpled on the ground, a crisp packet / chip wrapper, a green glass bottle on its side, a paper coffee cup with lid, a styrofoam takeaway box half open, a crushed cigarette pack, a plastic six-pack ring, a crumpled candy wrapper, a flattened juice carton, a plastic bottle cap. Each drawn slightly from above as if lying on the ground, small and readable, muted colours that fit the palette with a few accents (a faded red can, a faded orange wrapper).
+>
+> Art direction: Flat hand-inked illustration in the style of a 1970s French bande dessinee / Moebius-like storybook: clean even-weight dark ink outlines (#2b2d3a, never pure black), flat pastel fills with no gradients except a soft sky, shading done only with ink hatching and stipple, a visible warm paper grain. Palette limited to paper #f1ede5, slate #60657c, blush #f3e2dc, mint #c0e4c8, leaf #78b69b, teal #6eacb2, rose rock #a86a6a, crystal blue #c0d5e9. Calm, quiet, slightly melancholic, no people, no faces, no text, no letters, no logos, no signatures, no watermark.
+
+## smog-1 (1536x1024)
+
+File: `art-src/gen/smog-1.png` - 2026-10-10T09:05Z, 1.6 min
+
+> A wide horizontal band of drifting smog and haze clouds, isolated on a perfectly flat, uniform, solid pure magenta background (#FF00FF), with no shadow, no glow, no halo, no vignette and no gradient on the background (the magenta is keyed out to transparency later, so nothing in the art itself may be magenta): billowing layered cloud shapes with inked outlines and hatched shading in muted grey-brown, dusty ochre and dirty slate, the band spanning the full width and about the middle 50% of the height, soft ragged top and bottom edges, partly translucent looking. Nothing else in the image.
+>
+> Art direction: Flat hand-inked illustration in the style of a 1970s French bande dessinee / Moebius-like storybook: clean even-weight dark ink outlines (#2b2d3a, never pure black), flat pastel fills with no gradients except a soft sky, shading done only with ink hatching and stipple, a visible warm paper grain. Palette limited to paper #f1ede5, slate #60657c, blush #f3e2dc, mint #c0e4c8, leaf #78b69b, teal #6eacb2, rose rock #a86a6a, crystal blue #c0d5e9. Calm, quiet, slightly melancholic, no people, no faces, no text, no letters, no logos, no signatures, no watermark.
+
+## trash-sheet-2 (1536x1024)
+
+File: `art-src/gen/trash-sheet-2.png` - 2026-10-10T09:05Z, 1.9 min
+
+> A second sprite sheet of litter, 12 separate items in a loose 4 columns x 3 rows grid with generous empty space between every item, each item complete and not touching any other or the edges, isolated on a perfectly flat, uniform, solid pure magenta background (#FF00FF), with no shadow, no glow, no halo, no vignette and no gradient on the background (the magenta is keyed out to transparency later, so nothing in the art itself may be magenta): a crumpled black bin bag, a flattened plastic bottle, a dented tin can with a torn label, a blue plastic bag, a fast-food paper bag, a plastic cup with a straw, a disposable face mask, a broken flip-flop, a rubber tyre fragment, a tangle of fishing line with a float, a plastic fork and knife, a torn newspaper. Each drawn slightly from above as if lying on the ground, small and readable, muted colours that fit the palette.
+>
+> Art direction: Flat hand-inked illustration in the style of a 1970s French bande dessinee / Moebius-like storybook: clean even-weight dark ink outlines (#2b2d3a, never pure black), flat pastel fills with no gradients except a soft sky, shading done only with ink hatching and stipple, a visible warm paper grain. Palette limited to paper #f1ede5, slate #60657c, blush #f3e2dc, mint #c0e4c8, leaf #78b69b, teal #6eacb2, rose rock #a86a6a, crystal blue #c0d5e9. Calm, quiet, slightly melancholic, no people, no faces, no text, no letters, no logos, no signatures, no watermark.
+
+## smog-2 (1536x1024)
+
+File: `art-src/gen/smog-2.png` - 2026-10-10T09:06Z, 2.0 min
+
+> A second, different wide band of low smog and exhaust haze, isolated on a perfectly flat, uniform, solid pure magenta background (#FF00FF), with no shadow, no glow, no halo, no vignette and no gradient on the background (the magenta is keyed out to transparency later, so nothing in the art itself may be magenta): long flat wispy streaks and curls of brownish-grey haze with inked outlines and stipple shading, spanning the full width and the lower 40% of the height, ragged edges. Nothing else in the image.
+>
+> Art direction: Flat hand-inked illustration in the style of a 1970s French bande dessinee / Moebius-like storybook: clean even-weight dark ink outlines (#2b2d3a, never pure black), flat pastel fills with no gradients except a soft sky, shading done only with ink hatching and stipple, a visible warm paper grain. Palette limited to paper #f1ede5, slate #60657c, blush #f3e2dc, mint #c0e4c8, leaf #78b69b, teal #6eacb2, rose rock #a86a6a, crystal blue #c0d5e9. Calm, quiet, slightly melancholic, no people, no faces, no text, no letters, no logos, no signatures, no watermark.

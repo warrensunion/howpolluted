@@ -1,0 +1,41 @@
+.lt { position: absolute; inset: 0; overflow: hidden; }
+.lt-back { position: absolute; inset: -24px; }
+.lt-plate { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 60%; }
+.lt-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lt-fg {
+  position: absolute;
+  left: -40px;
+  right: -40px;
+  bottom: -30px;
+  width: calc(100% + 80px);
+  height: auto;
+  min-height: 70%;
+  object-fit: cover;
+  object-position: center bottom;
+  pointer-events: none;
+  translate: 0 12%;
+  transition: translate 1.4s var(--ease-out);
+}
+.lt.is-playing .lt-fg { translate: 0 0; }
+.lt.is-failed .lt-plate { filter: grayscale(0.6) brightness(0.92); }
+.lt-tally {
+  position: absolute;
+  top: 28px;
+  right: 32px;
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: var(--r-pill);
+  background: var(--paper);
+  box-shadow: 0 0 0 1.5px var(--ink);
+  font: 700 14px/1.2 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lt-tally-n { font: 900 20px/1 var(--font-display); font-stretch: 125%; }
+.sc.is-done .lt-tally { opacity: 0; transition: opacity 0.4s; }
+@media (max-width: 640px) {
+  .lt-tally { top: auto; bottom: auto; top: 108px; left: 14px; right: auto; font-size: 12px; }
+}
+.hp-still .lt-fg { transition: none; translate: 0 0; }

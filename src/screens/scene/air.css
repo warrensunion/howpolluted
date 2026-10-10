@@ -1,0 +1,50 @@
+/* Air: every layer reads one custom property, --h (0 clear .. 1 dense), so the
+   haze rises as one picture. */
+.ar { position: absolute; inset: 0; overflow: hidden; }
+.ar-back { position: absolute; inset: -24px; }
+.ar-plate { width: 100%; height: 100%; object-fit: cover; object-position: center 60%; filter: saturate(calc(1 - var(--h) * 0.55)) contrast(calc(1 - var(--h) * 0.25)); }
+.ar-smog {
+  position: absolute;
+  left: -6%;
+  width: 112%;
+  pointer-events: none;
+  opacity: calc(var(--h) * 1.1);
+}
+.ar-smog--far { top: 4%; height: 70%; object-fit: cover; animation: ar-drift 60s linear infinite alternate; }
+.ar-smog--near { bottom: -12%; height: 70%; object-fit: cover; object-position: center bottom; animation: ar-drift 40s linear infinite alternate-reverse; }
+@keyframes ar-drift { to { translate: -4% 0; } }
+.ar-haze {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgb(150 130 104 / 0.0) 0%, rgb(150 130 104 / 0.7) 45%, rgb(120 108 92 / 0.85) 100%);
+  opacity: calc(var(--h) * 0.8);
+  mix-blend-mode: multiply;
+}
+.ar-dust { position: absolute; inset: 0; pointer-events: none; }
+.ar-dust canvas { width: 100%; height: 100%; display: block; }
+.ar-dust--css {
+  background-image: radial-gradient(circle, rgb(43 45 58 / 0.55) 0.9px, transparent 1.3px), radial-gradient(circle, rgb(110 98 84 / 0.5) 1.6px, transparent 2.2px);
+  background-size: 23px 19px, 41px 37px;
+  opacity: var(--h);
+}
+.ar.is-failed .ar-plate { filter: grayscale(0.6) brightness(0.92); }
+.ar-tally {
+  position: absolute;
+  top: 28px;
+  right: 32px;
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: var(--r-pill);
+  background: var(--paper);
+  box-shadow: 0 0 0 1.5px var(--ink);
+  font: 700 14px/1.2 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ar-tally-n { font: 900 20px/1 var(--font-display); font-stretch: 125%; }
+.sc.is-done .ar-tally { opacity: 0; transition: opacity 0.4s; }
+@media (max-width: 640px) { .ar-tally { top: 108px; left: 14px; right: auto; font-size: 12px; } }
+.hp-still .ar-smog { animation: none; }

@@ -1,0 +1,53 @@
+.so { position: absolute; inset: 0; overflow: hidden; }
+.so-back { position: absolute; inset: -24px; }
+.so-plate { width: 100%; height: 100%; object-fit: cover; object-position: center 60%; }
+.so-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.so.is-failed .so-plate { filter: grayscale(0.6) brightness(0.92); }
+/* The sound toggle, bottom-left: a paper disc with equaliser bars, like the
+   reference's, plus the words (the bars alone are not a label). */
+.so-toggle {
+  position: absolute;
+  left: 32px;
+  bottom: 32px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 16px 0 10px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--paper);
+  box-shadow: 0 0 0 1.5px var(--ink);
+  color: var(--ink);
+  font: 700 13px/1 var(--font-ui);
+}
+.so-toggle:hover { background: var(--blush); }
+.so-bars { display: flex; align-items: flex-end; gap: 2px; height: 16px; }
+.so-bars i { width: 3px; height: 30%; background: var(--ink); border-radius: 1px; }
+.so.is-audible .so-bars i { animation: so-bar 0.9s ease-in-out infinite alternate; }
+.so.is-audible .so-bars i:nth-child(2) { animation-delay: -0.3s; }
+.so.is-audible .so-bars i:nth-child(3) { animation-delay: -0.6s; }
+.so.is-audible .so-bars i:nth-child(4) { animation-delay: -0.15s; }
+@keyframes so-bar { from { height: 25%; } to { height: 100%; } }
+.so-tally {
+  position: absolute;
+  top: 28px;
+  right: 32px;
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: var(--r-pill);
+  background: var(--paper);
+  box-shadow: 0 0 0 1.5px var(--ink);
+  font: 700 14px/1.2 var(--font-ui);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.so-tally-n { font: 900 20px/1 var(--font-display); font-stretch: 125%; }
+.sc.is-done .so-tally { opacity: 0; transition: opacity 0.4s; }
+@media (max-width: 640px) {
+  .so-tally { top: 108px; left: 14px; right: auto; font-size: 12px; }
+  .so-toggle { left: 14px; bottom: auto; top: 156px; }
+}
+.hp-still .so-bars i { animation: none !important; }

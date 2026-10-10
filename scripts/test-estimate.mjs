@@ -100,3 +100,15 @@ test('"none nearby" survives JSON as words, not null', () => {
   assert.equal(s.inputs.find((i) => i.key === 'major').display, '5 km/km²');
   assert.equal(e.inputs.find((i) => i.key === 'terrain').display, 'Grassland');
 });
+
+test('with almost every input missing there is no number, only the failures', async () => {
+  const out = await estimate({ method: 'GET', query: { lat: '10', lon: '10', kind: 'sound' } }, {}, {
+    fetch: async () => new Response('busy', { status: 429 }),
+    classify: stubTerrain,
+    pop: () => { throw Object.assign(new Error('grid missing'), { source: 'GHS-POP 2020' }); },
+  });
+  assert.equal(out.status, 503);
+  assert.equal(out.body.error, 'source');
+  assert.equal(out.body.value, undefined);
+  assert.ok(out.body.failed.length >= 2);
+});

@@ -58,6 +58,12 @@ export default async function estimate({ method, query }, _env, deps = {}) {
     terrainCode: terrain.status === 'fulfilled' && terrain.value ? terrain.value.code : null,
   };
   const e = kind === 'litter' ? litterEstimate(inputs) : soundEstimate(inputs);
+  // An estimate from one input or none is the formula's baseline, not a
+  // reading of this place: say what failed and show no number.
+  const present = e.inputs.length - 1;
+  if (present < 2) {
+    return json(503, { error: 'source', kind, failed, message: 'Too few of the estimate\'s inputs could be read here to give a number.' });
+  }
   const sources = [popSource(), OSM].concat(kind === 'litter' ? [WORLDCOVER] : []);
   const body = {
     kind,
