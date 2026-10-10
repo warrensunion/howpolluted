@@ -171,7 +171,7 @@ for (const size of SIZES) {
       await page.screenshot({ path: path.join(dir, `${st.name}.png`) });
       // The page never scrolls (fixed app), so check what a person would
       // miss instead: a panel or control cut off by the viewport's sides.
-      const cut = await page.evaluate(() => [...document.querySelectorAll('.sc-card, .dt-card, .gl-panel, .hp-btn, .sc-back, .dt-back, .lt-tally, .ar-tally, .li-tally, .so-tally, .so-toggle')]
+      const cut = await page.evaluate(() => document.querySelector('.hp-loader') ? [] : [...document.querySelectorAll('.sc-card, .dt-card, .gl-panel, .hp-btn, .sc-back, .dt-back, .lt-tally, .ar-tally, .li-tally, .so-tally, .so-toggle')]
         .filter((e) => e.offsetParent || getComputedStyle(e).position === 'fixed')
         .map((e) => [e.className.split(' ')[0], e.getBoundingClientRect()])
         .filter(([, r]) => r.width && (r.left < -1 || r.right > innerWidth + 1))

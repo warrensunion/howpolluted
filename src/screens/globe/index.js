@@ -17,6 +17,8 @@ export default function globeScreen(root, { go, params }) {
   el.className = 'gl';
   el.innerHTML = `
     <div class="gl-stage">
+      <div class="gl-wing gl-wing--l" aria-hidden="true"><img src="/art/plates/snow-1280.webp" alt="" width="1280" height="853"></div>
+      <div class="gl-wing gl-wing--r" aria-hidden="true"><img src="/art/plates/water-1280.webp" alt="" width="1280" height="853"></div>
       <div class="gl-orb"></div>
     </div>
     <div class="gl-panel">

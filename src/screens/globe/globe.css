@@ -33,7 +33,7 @@
 }
 .gl-orb {
   position: relative;
-  width: min(100% - 48px, 80vh);
+  width: min(100% - 48px, 74vh, 680px);
   aspect-ratio: 1;
   opacity: 0;
   scale: 0.82;
@@ -52,6 +52,29 @@
   opacity: 0.7;
 }
 .gl.is-in .gl-orb { opacity: 1; scale: 1; rotate: 0deg; }
+
+/* The triptych (the reference's construction, our own art): two tall arched
+   panels cut from the scene plates flank the globe, slide in from the sides
+   after it rises (0.8 s, staggered), and sit a little behind it. */
+.gl-wing {
+  position: absolute;
+  top: 50%;
+  width: clamp(96px, 9.5vw, 180px);
+  height: min(56vh, 520px);
+  translate: 0 -50%;
+  border-radius: 999px 999px 10px 10px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1.5px var(--ink), 0 0 0 6px var(--paper), 0 0 0 7.5px var(--ink);
+  opacity: 0;
+  transition: opacity 0.8s var(--ease-out) 0.8s, translate 1s var(--ease-out) 0.8s;
+}
+.gl-wing img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gl-wing--l { left: 8%; translate: -60px -50%; }
+.gl-wing--l img { object-position: 30% 55%; }
+.gl-wing--r { right: 6%; translate: 60px -50%; transition-delay: 0.95s; }
+.gl-wing--r img { object-position: 70% 60%; }
+.gl.is-in .gl-wing { opacity: 1; translate: 0 -50%; }
+.gl-orb { z-index: 1; }
 .gl-canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
 
 .gl-panel { position: relative; max-width: 460px; }
@@ -108,6 +131,7 @@
   box-shadow: 0 0 0 2px var(--ink);
 }
 
+@media (max-width: 1100px) { .gl-wing { display: none; } }
 @media (max-width: 860px) {
   .gl {
     grid-template-columns: 1fr;
@@ -123,4 +147,4 @@
   .gl-credit { margin-top: 16px; }
 }
 /* reduced motion (env.js sets .hp-still on <html>, so ?motion=reduce works too) */
-.hp-still .gl-orb, .hp-still .gl-panel > *, .hp-still .gl::before { transition-duration: 0.01s !important; transition-delay: 0s !important; }
+.hp-still .gl-orb, .hp-still .gl-panel > *, .hp-still .gl::before, .hp-still .gl-wing { transition-duration: 0.01s !important; transition-delay: 0s !important; }
