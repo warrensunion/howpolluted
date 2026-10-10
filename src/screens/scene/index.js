@@ -79,6 +79,9 @@ export default function sceneScreen(root, { go, params }) {
     if (!alive) return;
     el.classList.add('is-done');
     hint.hide();
+    // Endless motion stops once the card is up (dust, bobbing, rings), so
+    // nothing moves on its own for longer than the scene itself.
+    setTimeout(() => { if (alive) scene?.rest?.(); }, still ? 0 : 4000);
     closeCard = renderCard(el, result, {
       explainEnabled: explainOn,
       onReplay: () => { if (result.error) result = null; run(); },

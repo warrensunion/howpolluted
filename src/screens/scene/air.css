@@ -8,10 +8,18 @@
   left: -6%;
   width: 112%;
   pointer-events: none;
-  opacity: calc(var(--h) * 1.1);
+  opacity: calc(var(--h) * 0.75);
+  object-fit: cover;
+  /* feathered on every side, so the painted bank reads as haze, not a card */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent), linear-gradient(180deg, transparent, #000 30%, #000 70%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent), linear-gradient(180deg, transparent, #000 30%, #000 70%, transparent);
+  mask-composite: intersect;
 }
-.ar-smog--far { top: 4%; height: 70%; object-fit: cover; animation: ar-drift 60s linear infinite alternate; }
-.ar-smog--near { bottom: -12%; height: 70%; object-fit: cover; object-position: center bottom; animation: ar-drift 40s linear infinite alternate-reverse; }
+/* the far band sits on the plate's skyline, the near one low at the front;
+   both stay bands, so the place is still there behind the haze */
+.ar-smog--far { top: 14%; height: 50%; object-position: center; animation: ar-drift 60s linear infinite alternate; }
+.ar-smog--near { bottom: -10%; height: 42%; object-position: center 70%; opacity: calc(var(--h) * 0.6); animation: ar-drift 40s linear infinite alternate-reverse; }
 @keyframes ar-drift { to { translate: -4% 0; } }
 .ar-haze {
   position: absolute;
@@ -48,3 +56,4 @@
 .sc.is-done .ar-tally { opacity: 0; transition: opacity 0.4s; }
 @media (max-width: 640px) { .ar-tally { top: 108px; left: 14px; right: auto; font-size: 12px; } }
 .hp-still .ar-smog { animation: none; }
+.ar.is-rest .ar-smog { animation-play-state: paused; }

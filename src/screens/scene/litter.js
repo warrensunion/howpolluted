@@ -27,10 +27,10 @@ export function mount(host, result, { still, hint, failed }) {
   wrap.className = 'lt';
   wrap.innerHTML = `
     <div class="lt-back">
-      <img class="lt-plate" alt="" src="/art/plates/${plateName}${big ? '' : '-1280'}.webp">
+      <img class="lt-plate" alt="" width="1536" height="1024" src="/art/plates/${plateName}${big ? '' : '-1280'}.webp">
       <canvas class="lt-canvas" aria-hidden="true"></canvas>
     </div>
-    <img class="lt-fg" alt="" src="/art/layers/fg-${plateName}.webp">
+    <img class="lt-fg" alt="" width="1536" height="1024" src="/art/layers/fg-${plateName}.webp">
     <p class="lt-tally" hidden><span class="lt-tally-n">0.0</span>% ${water ? 'of the surface' : 'of the ground'} <span class="hp-tag hp-tag--estimate">Estimate</span></p>`;
   host.appendChild(wrap);
   const back = wrap.querySelector('.lt-back');
@@ -218,6 +218,7 @@ export function mount(host, result, { still, hint, failed }) {
         raf = requestAnimationFrame(frame);
       }));
     },
+    rest() { cancelAnimationFrame(raf); px?.destroy(); },
     destroy() {
       destroyed = true;
       cancelAnimationFrame(raf);

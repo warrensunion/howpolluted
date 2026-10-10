@@ -55,7 +55,7 @@ export function renderCard(host, r, { explainEnabled, onReplay, onAnother, onNew
       <p class="sc-card-grade" data-g="${g}"><span class="sc-card-grade-word">${esc(r.grade)}</span> ${esc(MEANING[r.kind === 'water' ? 'litter' : r.kind][g])}</p>
       <p class="sc-card-small">Grade scale: ${esc(BAND_SOURCES[r.kind === 'water' ? 'litter' : r.kind])}.</p>
       ${estimate ? `
-      <details class="sc-card-inputs" open>
+      <details class="sc-card-inputs"${innerWidth > 640 ? ' open' : ''}>
         <summary>What drove this estimate</summary>
         <p class="sc-card-small">No dataset measures ${r.kind === 'sound' ? 'noise' : 'litter'} at every point on Earth, so this is our open formula over real inputs (${esc(CONFIDENCE[r.confidence] || '')}).${r.kind !== 'sound' ? ' It is not a count of real litter.' : ''}</p>
         <dl>${inputs.map((i) => `<div><dt>${esc(i.label)}</dt><dd>${esc(i.display ?? '')}</dd><dd class="sc-card-eff">${i.effect >= 0 ? '+' : ''}${i.effect.toFixed(r.kind === 'sound' ? 1 : 2)} ${r.kind === 'sound' ? 'dB' : '%'}</dd></div>`).join('')}</dl>

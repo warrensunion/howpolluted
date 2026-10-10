@@ -27,5 +27,7 @@ body::after {
 }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
+button, a, input, canvas { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.gl-canvas { touch-action: none; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

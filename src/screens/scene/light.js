@@ -23,7 +23,7 @@ export function mount(host, result, { still, hint, failed }) {
   wrap.innerHTML = `
     <div class="li-back">
       <canvas class="li-sky" aria-hidden="true"></canvas>
-      <img class="li-plate" alt="" src="/art/plates/night-city${big ? '' : '-1280'}.webp">
+      <img class="li-plate" alt="" width="1536" height="1024" src="/art/plates/night-city${big ? '' : '-1280'}.webp">
     </div>
     <p class="li-tally" hidden>Stars to magnitude <span class="li-tally-n">6.6</span> <span class="hp-tag hp-tag--modelled">Modelled</span></p>`;
   host.appendChild(wrap);
@@ -133,6 +133,7 @@ export function mount(host, result, { still, hint, failed }) {
         setTimeout(() => hint?.hide(), 2400);
       }));
     },
+    rest() { cancelAnimationFrame(raf); px?.destroy(); },
     destroy() {
       destroyed = true;
       cancelAnimationFrame(raf);

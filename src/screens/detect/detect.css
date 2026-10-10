@@ -118,12 +118,16 @@
     left: 12px;
     width: calc(100% - 24px);
     translate: none;
-    max-height: 72%;
-    padding: 20px 18px;
+    max-height: 62%;
+    padding: 16px 16px;
     animation-name: dt-in-up;
   }
   @keyframes dt-in-up { from { opacity: 0; translate: 0 30px; } }
   .dt-back { top: 14px; left: 14px; }
+  .dt-type-line { display: none; }
+  .dt-type { padding: 9px 12px; }
+  .dt-pick { margin-top: 14px; padding-top: 12px; }
+  .dt-class { font-size: 22px; }
 }
 .hp-still .dt-card, .hp-still .dt-pick li { animation: none; }
 .hp-still .dt-world { transition: opacity 0.2s; scale: 1; }

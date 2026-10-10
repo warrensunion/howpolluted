@@ -20,10 +20,10 @@ export function mount(host, result, { still, hint, failed }) {
   wrap.className = 'ar';
   wrap.style.setProperty('--h', '0');
   wrap.innerHTML = `
-    <div class="ar-back"><img class="ar-plate" alt="" src="/art/plates/${result.plate}${big ? '' : '-1280'}.webp"></div>
-    <img class="ar-smog ar-smog--far" alt="" src="/art/layers/smog-1.webp">
+    <div class="ar-back"><img class="ar-plate" alt="" width="1536" height="1024" src="/art/plates/${result.plate}${big ? '' : '-1280'}.webp"></div>
+    <img class="ar-smog ar-smog--far" alt="" width="1536" height="1024" src="/art/layers/smog-1.webp">
     <div class="ar-haze"></div>
-    <img class="ar-smog ar-smog--near" alt="" src="/art/layers/smog-2.webp">
+    <img class="ar-smog ar-smog--near" alt="" width="1536" height="1024" src="/art/layers/smog-2.webp">
     <div class="ar-dust" aria-hidden="true"></div>
     <p class="ar-tally" hidden>PM2.5 <span class="ar-tally-n">0.0</span> µg/m³ <span class="hp-tag hp-tag--modelled">Modelled</span></p>`;
   host.appendChild(wrap);
@@ -92,6 +92,7 @@ export function mount(host, result, { still, hint, failed }) {
         setTimeout(() => hint?.hide(), 2400);
       }));
     },
+    rest() { cancelAnimationFrame(raf); px?.destroy(); wrap.classList.add('is-rest'); },
     destroy() {
       destroyed = true;
       cancelAnimationFrame(raf);

@@ -133,13 +133,22 @@ for (const job of JOBS) {
       const a = er[j];
       if (a <= 0.004) { p[i + 3] = 0; continue; }
       if (a < 1) {
-        p[i] = Math.max(0, Math.min(255, (p[i] - 255 * (1 - a)) / a));
-        p[i + 2] = Math.max(0, Math.min(255, (p[i + 2] - 255 * (1 - a)) / a));
-        p[i + 1] = Math.max(0, Math.min(255, p[i + 1] / a));
+        // Un-mix the key only where there is enough of the object to un-mix:
+        // below a third, dividing by a tiny alpha blows the green channel up
+        // into a green fringe, so those pixels go grey and fainter instead.
+        if (a >= 0.35) {
+          p[i] = Math.max(0, Math.min(255, (p[i] - 255 * (1 - a)) / a));
+          p[i + 2] = Math.max(0, Math.min(255, (p[i + 2] - 255 * (1 - a)) / a));
+          p[i + 1] = Math.max(0, Math.min(255, p[i + 1] / a));
+        } else {
+          const grey = p[i + 1];
+          p[i] = grey; p[i + 2] = grey;
+          er[j] = a * 0.5;
+        }
       }
       const m = Math.min(p[i], p[i + 2]) - p[i + 1];
       if (m > 25) { const pull = (m - 25) * 0.8; p[i] -= pull; p[i + 2] -= pull; }
-      p[i + 3] = Math.round(a * 255);
+      p[i + 3] = Math.round(er[j] * 255);
     }
     g.putImageData(id, 0, 0);
 

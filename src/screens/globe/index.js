@@ -25,7 +25,7 @@ export default function globeScreen(root, { go, params }) {
       <form class="gl-form" novalidate>
         <label class="gl-label" for="gl-at">Latitude, longitude</label>
         <div class="gl-row">
-          <input id="gl-at" class="gl-input" name="at" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="43.65, -79.38" aria-describedby="gl-msg">
+          <input id="gl-at" class="gl-input" name="at" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="43.65, -79.38…" aria-describedby="gl-msg">
           <button class="hp-btn" type="submit"><span>Go</span></button>
         </div>
         <button class="hp-btn hp-btn--ghost gl-locate" type="button"><span>Use my location</span></button>

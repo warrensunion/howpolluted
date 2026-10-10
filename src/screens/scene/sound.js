@@ -21,7 +21,7 @@ export function mount(host, result, { still, hint, failed }) {
   const wrap = document.createElement('div');
   wrap.className = 'so';
   wrap.innerHTML = `
-    <div class="so-back"><img class="so-plate" alt="" src="/art/plates/${result.plate}${big ? '' : '-1280'}.webp"></div>
+    <div class="so-back"><img class="so-plate" alt="" width="1536" height="1024" src="/art/plates/${result.plate}${big ? '' : '-1280'}.webp"></div>
     <canvas class="so-canvas" aria-hidden="true"></canvas>
     <button class="so-toggle" type="button" aria-pressed="false" hidden>
       <span class="so-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="so-toggle-text">Sound off</span>
@@ -41,6 +41,8 @@ export function mount(host, result, { still, hint, failed }) {
   let muted = true;
   let raf = 0;
   let destroyed = false;
+  let resting = false;
+  let drawT = 0;
   const rings = [];
   let lastBeat = -1;
   const wave = new Uint8Array(1024);
@@ -67,9 +69,17 @@ export function mount(host, result, { still, hint, failed }) {
     toggle.setAttribute('aria-pressed', String(!muted));
     toggle.querySelector('.so-toggle-text').textContent = muted ? 'Sound off' : 'Sound on';
     wrap.classList.toggle('is-audible', !muted);
+    // Turning the sound on after the scene rested brings the picture back.
+    if (!muted && resting) {
+      resting = false;
+      const t0 = performance.now() - drawT * 1000;
+      const loop = (now) => { if (destroyed || resting) return; draw((now - t0) / 1000); raf = requestAnimationFrame(loop); };
+      raf = requestAnimationFrame(loop);
+    }
   });
 
   function draw(t) {
+    drawT = t;
     const w = canvas.clientWidth, h = canvas.clientHeight;
     const dpr = Math.min(devicePixelRatio, 2);
     if (canvas.width !== Math.round(w * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
@@ -80,7 +90,7 @@ export function mount(host, result, { still, hint, failed }) {
     // Rings from the ground: a new one every beat, beats quicker when loud.
     const beat = Math.floor(t / (1.4 - loud * 0.9));
     if (beat !== lastBeat) { lastBeat = beat; rings.push({ t0: t, a: 0.25 + total * 0.6 }); }
-    const cx = w * 0.5, cy = h * 0.78;
+    const cx = w * 0.42, cy = h * 0.7;
     for (let i = rings.length - 1; i >= 0; i--) {
       const r = rings[i];
       const age = t - r.t0;
@@ -105,8 +115,12 @@ export function mount(host, result, { still, hint, failed }) {
     // The seismograph along the bottom.
     const base = h * 0.9;
     const amp = h * (0.02 + loud * 0.07);
-    g.fillStyle = 'rgba(241,237,229,0.86)';
-    g.fillRect(0, base - amp * 1.8, w, amp * 3.6);
+    const band = g.createLinearGradient(0, base - amp * 2.4, 0, h);
+    band.addColorStop(0, 'rgba(241,237,229,0)');
+    band.addColorStop(0.45, 'rgba(241,237,229,0.55)');
+    band.addColorStop(1, 'rgba(241,237,229,0.7)');
+    g.fillStyle = band;
+    g.fillRect(0, base - amp * 2.4, w, h - base + amp * 2.4);
     g.strokeStyle = '#2b2d3a';
     g.lineWidth = 1.5;
     g.beginPath();
@@ -153,6 +167,9 @@ export function mount(host, result, { still, hint, failed }) {
         setTimeout(() => hint?.hide(), 2400);
       }));
     },
+    // The rings stop once the card is up unless the sound is on (then they
+    // are the sound's picture, and the toggle is their pause).
+    rest() { if (muted) { cancelAnimationFrame(raf); resting = true; } px?.destroy(); },
     destroy() {
       destroyed = true;
       cancelAnimationFrame(raf);

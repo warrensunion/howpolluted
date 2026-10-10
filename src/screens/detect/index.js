@@ -21,8 +21,8 @@ export default function detectScreen(root, { go, params }) {
   el.className = 'dt is-loading';
   el.innerHTML = `
     <div class="dt-world" aria-hidden="true">
-      <img class="dt-plate" alt="">
-      <img class="dt-fg" alt="">
+      <img class="dt-plate" alt="" width="1536" height="1024">
+      <img class="dt-fg" alt="" width="1536" height="1024">
     </div>
     <a class="dt-back" href="#/">&larr; Globe</a>
     <div class="dt-card">
