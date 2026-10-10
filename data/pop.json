@@ -1,0 +1,15 @@
+{
+ "name": "pop",
+ "unit": "people/km²",
+ "source": "GHS-POP R2023A, epoch 2020, 30 arcsec (European Commission JRC)",
+ "url": "https://human-settlement.emergency.copernicus.eu/ghs_pop2023.php",
+ "license": "CC BY 4.0",
+ "w": 3600,
+ "h": 1800,
+ "west": -180,
+ "north": 90,
+ "step": 0.1,
+ "built": "2026-10-10",
+ "encoding": "log1p-u16",
+ "scale": 6078.323421585066
+}
