@@ -12,7 +12,7 @@ import { parallax } from '../../ui/parallax.js';
 import './light.css';
 
 const FADE = 5; // s
-const STARS = 2600;
+const STARS = 1400; // to mag 6.6 in this slice of sky; ~330 survive a 5th-magnitude city sky
 
 export function mount(host, result, { still, hint, failed }) {
   const forced = Number(devFlag('ratio'));
@@ -46,9 +46,11 @@ export function mount(host, result, { still, hint, failed }) {
     return { x: rnd(), y: Math.pow(rnd(), 1.25) * 0.78, mag, tw: rnd() * 6.28 };
   });
   const endLimit = limitingMagnitude(ratio);
-  const mw = Array.from({ length: 900 }, () => {
+  // The Milky Way as ink stipple: tiny dots, densest along the band's spine.
+  const mw = Array.from({ length: 5200 }, () => {
     const a = rnd();
-    return { x: a, y: 0.08 + a * 0.55 + (rnd() - 0.5) * 0.16 * (1 - Math.abs(a - 0.5)), r: rnd() };
+    const spread = (rnd() + rnd() + rnd() - 1.5) / 1.5;
+    return { x: a, y: 0.06 + a * 0.5 + spread * 0.09 * (1.2 - Math.abs(a - 0.5)), r: rnd() };
   });
 
   let raf = 0;
@@ -64,27 +66,34 @@ export function mount(host, result, { still, hint, failed }) {
     // Sky: the plate's night, lifted toward a sodium-tinted glow from below.
     const glow = Math.min(1, Math.log10(1 + r) / 1.6);
     const grad = g.createLinearGradient(0, 0, 0, h);
-    grad.addColorStop(0, mix('#232a44', '#3b3f58', glow * 0.7));
-    grad.addColorStop(0.6, mix('#2f3550', '#6a6170', glow));
-    grad.addColorStop(1, mix('#60657c', '#b48a6a', glow));
+    grad.addColorStop(0, mix('#1d2340', '#4a4a62', glow));
+    grad.addColorStop(0.6, mix('#283050', '#7a6a72', glow));
+    grad.addColorStop(1, mix('#4a5070', '#c8946a', glow));
     g.fillStyle = grad;
     g.fillRect(0, 0, w, h);
+    // The light dome over the city: a sodium glow rising off the skyline.
+    if (glow > 0.02) {
+      const dome = g.createRadialGradient(w * 0.5, h * 0.78, 0, w * 0.5, h * 0.78, Math.max(w, h) * 0.7);
+      dome.addColorStop(0, `rgba(226,170,110,${(glow * 0.55).toFixed(3)})`);
+      dome.addColorStop(1, 'rgba(226,170,110,0)');
+      g.fillStyle = dome;
+      g.fillRect(0, 0, w, h);
+    }
     // Milky Way: gone above Falchi's 1.28 (winter Milky Way lost).
     const mwA = Math.max(0, 1 - r / 1.28) * 0.5;
     if (mwA > 0.01) {
       for (const p of mw) {
-        g.fillStyle = `rgba(241,237,229,${(mwA * (0.12 + p.r * 0.25)).toFixed(3)})`;
-        g.beginPath();
-        g.arc(p.x * w, p.y * h, 1 + p.r * 9, 0, Math.PI * 2);
-        g.fill();
+        g.fillStyle = `rgba(241,237,229,${(mwA * (0.35 + p.r * 0.5)).toFixed(3)})`;
+        g.fillRect(p.x * w, p.y * h, 0.8 + p.r * 0.9, 0.8 + p.r * 0.9);
       }
     }
     for (const st of stars) {
       const vis = Math.max(0, Math.min(1, (limit - st.mag) / 0.35));
       if (vis <= 0) continue;
-      const size = Math.max(0.5, (6.8 - st.mag) * 0.55);
+      const size = Math.max(0.9, (6.8 - st.mag) * 0.5);
       const tw = still ? 1 : 0.8 + 0.2 * Math.sin(t * 2 + st.tw);
-      g.fillStyle = `rgba(250,246,236,${(vis * tw).toFixed(3)})`;
+      const bright = 0.55 + 0.45 * Math.min(1, (6.6 - st.mag) / 5);
+      g.fillStyle = `rgba(250,246,236,${(vis * tw * bright).toFixed(3)})`;
       g.beginPath();
       g.arc(st.x * w, st.y * h, size, 0, Math.PI * 2);
       g.fill();
