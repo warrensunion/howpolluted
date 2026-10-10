@@ -4,3 +4,5 @@ dist/
 .env.local
 .vercel/
 .superpowers/
+design-reference/makemepulse/frames/
+data-src/
