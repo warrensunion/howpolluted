@@ -76,7 +76,7 @@ class and the plate used.
 |---|---|---|---|---|
 | Terrain | WorldCover 2021, 21x21 px window (~210 m) round the point | Measured | majority class + agreement % | — |
 | Air | Open-Meteo Air Quality (CAMS): PM2.5, PM10, NO2, O3; mean of the last 24 h of PM2.5 | Modelled | PM2.5 µg/m³ (24 h) | WHO 2021 24-h: ≤15 Good, ≤25 Pretty good, ≤37.5 Moderate, ≤50 Mildly poor, >50 Poor |
-| Light | Falchi 2016 atlas, bundled grid | Modelled (a simulation) | artificial / natural sky brightness | Falchi's levels (natural = 174 µcd/m²): ≤1% Good, ≤8% Pretty good, ≤50% Moderate, ≤ ~4x (688 µcd/m²) Mildly poor, above Poor |
+| Light | Falchi 2016 atlas, bundled grid | Modelled (a simulation) | artificial / natural sky brightness | Falchi 2016 Table 1 (natural = 174 µcd/m²): ≤0.01 Good (pristine), ≤0.08 Pretty good (polluted astronomically from ~8%), ≤1.28 Moderate (winter Milky Way lost above), ≤5.12 Mildly poor (summer Milky Way lost above), above Poor |
 | Land/water litter | population (GHSL, bundled grid), road density (Overpass), land cover, distance to coast (Overpass) | **Estimate** | coverage % (trash-to-land) | <1% Good, <3% Pretty good, <8% Moderate, <15% Mildly poor, ≥15% Poor |
 | Sound | roads by class, rail, airports (Overpass), population | **Estimate** | ~dB(A) Lden | <45 Good, <53 Pretty good, <60 Moderate, <68 Mildly poor, ≥68 Poor (WHO 2018: 53 dB road) |
 

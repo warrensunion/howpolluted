@@ -1,7 +1,7 @@
 // A small reader for the GeoTIFFs this app needs (WorldCover's Cloud-Optimized
 // tiles, and the population and sky-brightness grids built by
 // scripts/build-grids.mjs), written instead of adding the `geotiff` package:
-// we only ever read one band of a little-endian classic TIFF, tiled or
+// we only ever read one band of a little-endian classic or Big TIFF, tiled or
 // striped, uncompressed / LZW / DEFLATE, with or without the horizontal
 // predictor. Anything else is refused by name rather than misread.
 //
@@ -48,21 +48,29 @@ function readValues(dv, type, count, at) {
 export function parseTiff(bytes) {
   const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   if (bytes[0] !== 0x49 || bytes[1] !== 0x49) throw new Error('Only little-endian TIFF is supported');
-  if (dv.getUint16(2, true) !== 42) throw new Error('Only classic TIFF (not BigTIFF) is supported');
-  const ifd = dv.getUint32(4, true);
-  if (ifd + 2 > bytes.length) throw new NeedMoreBytes(ifd + 2);
-  const n = dv.getUint16(ifd, true);
-  if (ifd + 2 + n * 12 > bytes.length) throw new NeedMoreBytes(ifd + 2 + n * 12);
+  const version = dv.getUint16(2, true);
+  if (version !== 42 && version !== 43) throw new Error(`Not a TIFF (version ${version})`);
+  // BigTIFF (43) widens every count and offset to 64 bits and each IFD entry
+  // to 20 bytes; GHSL's population grid is one.
+  const big = version === 43;
+  const entrySize = big ? 20 : 12;
+  const inline = big ? 8 : 4;
+  const ifd = big ? Number(dv.getBigUint64(8, true)) : dv.getUint32(4, true);
+  const countSize = big ? 8 : 2;
+  if (ifd + countSize > bytes.length) throw new NeedMoreBytes(ifd + countSize);
+  const n = big ? Number(dv.getBigUint64(ifd, true)) : dv.getUint16(ifd, true);
+  if (ifd + countSize + n * entrySize > bytes.length) throw new NeedMoreBytes(ifd + countSize + n * entrySize);
   const raw = {};
   for (let i = 0; i < n; i++) {
-    const e = ifd + 2 + i * 12;
+    const e = ifd + countSize + i * entrySize;
     const tag = dv.getUint16(e, true);
     const name = TAGS[tag];
     if (!name) continue;
     const type = dv.getUint16(e + 2, true);
-    const count = dv.getUint32(e + 4, true);
+    const count = big ? Number(dv.getBigUint64(e + 4, true)) : dv.getUint32(e + 4, true);
+    const valueAt = big ? e + 12 : e + 8;
     const size = SIZE[type] * count;
-    const at = size <= 4 ? e + 8 : dv.getUint32(e + 8, true);
+    const at = size <= inline ? valueAt : big ? Number(dv.getBigUint64(valueAt, true)) : dv.getUint32(valueAt, true);
     if (at + size > bytes.length) throw new NeedMoreBytes(at + size);
     if (type === 2) {
       raw[name] = new TextDecoder().decode(bytes.subarray(at, at + count)).replace(/\0+$/, '');

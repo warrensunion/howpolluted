@@ -111,3 +111,38 @@ test('the handler refuses bad points and names a failed source', async () => {
   assert.equal(bad.status, 502);
   assert.equal(bad.body.source, 'ESA WorldCover 2021 v200');
 });
+
+// GHSL's population grid is a BigTIFF (64-bit offsets); a 4x2 float strip
+// built here in the BigTIFF layout must read back exactly.
+function tinyBigTiff(values, w, h) {
+  const entries = [
+    [256, 16, 1, w], [257, 16, 1, h], [258, 3, 1, 32], [259, 3, 1, 1], [273, 16, 1, 0],
+    [277, 3, 1, 1], [278, 16, 1, h], [279, 16, 1, values.length * 4], [339, 3, 1, 3],
+  ];
+  const ifdAt = 16;
+  const dataAt = ifdAt + 8 + entries.length * 20 + 8;
+  const buf = new ArrayBuffer(dataAt + values.length * 4);
+  const dv = new DataView(buf);
+  dv.setUint8(0, 0x49); dv.setUint8(1, 0x49); dv.setUint16(2, 43, true); dv.setUint16(4, 8, true);
+  dv.setBigUint64(8, BigInt(ifdAt), true);
+  dv.setBigUint64(ifdAt, BigInt(entries.length), true);
+  entries.forEach(([tag, type, count, value], i) => {
+    const e = ifdAt + 8 + i * 20;
+    dv.setUint16(e, tag, true); dv.setUint16(e + 2, type, true); dv.setBigUint64(e + 4, BigInt(count), true);
+    const v = tag === 273 ? dataAt : value;
+    if (type === 3) dv.setUint16(e + 12, v, true); else dv.setBigUint64(e + 12, BigInt(v), true);
+  });
+  values.forEach((v, i) => dv.setFloat32(dataAt + i * 4, v, true));
+  return new Uint8Array(buf);
+}
+
+test('BigTIFF strips read back exactly', async () => {
+  const vals = [0, 1.5, 2, 3, 4, 5, 6, 7.25];
+  const bytes = tinyBigTiff(vals, 4, 2);
+  const info = parseTiff(bytes);
+  assert.equal(info.width, 4);
+  assert.equal(info.tileOffsets.length, 1);
+  const src = { read: async (o, l) => bytes.subarray(o, o + l) };
+  const win = await readWindow(src, info, 0, 0, 4, 2);
+  assert.deepEqual([...win.data], vals);
+});

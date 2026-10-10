@@ -20,12 +20,13 @@ test('air: WHO 2021 24-hour PM2.5 levels', () => {
   assert.equal(g('air', 50.1), 'Poor');
 });
 
-test('light: artificial / natural sky ratio', () => {
-  assert.equal(g('light', 0.01), 'Good');
-  assert.equal(g('light', 0.08), 'Pretty good');
-  assert.equal(g('light', 0.5), 'Moderate');
-  assert.equal(g('light', 3.95), 'Mildly poor');
-  assert.equal(g('light', 4), 'Poor');
+test('light: Falchi 2016 Table 1 levels (ratio to the natural sky)', () => {
+  assert.equal(g('light', 0.01), 'Good'); // pristine: < 1 %
+  assert.equal(g('light', 0.0101), 'Pretty good');
+  assert.equal(g('light', 0.08), 'Pretty good'); // polluted, astronomically, from ~8 %
+  assert.equal(g('light', 1.28), 'Moderate'); // yellow: winter Milky Way lost above this
+  assert.equal(g('light', 5.12), 'Mildly poor'); // orange: summer Milky Way lost
+  assert.equal(g('light', 5.13), 'Poor'); // red and up: past cone-vision threshold
 });
 
 test('litter: coverage %', () => {
