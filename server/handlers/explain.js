@@ -21,6 +21,7 @@ const clip = (s, n) => String(s ?? '').slice(0, n);
 function validate(b) {
   if (!b || typeof b !== 'object') return null;
   if (!TYPES.includes(b.type) || !TAGS.includes(b.tag)) return null;
+  if (Array.isArray(b.inputs) && b.inputs.some((i) => !i || typeof i !== 'object')) return null;
   if (typeof b.value !== 'number' || !Number.isFinite(b.value)) return null;
   const lat = Number(b.place?.lat);
   const lon = Number(b.place?.lon);
@@ -30,20 +31,43 @@ function validate(b) {
     unit: clip(b.unit, 24),
     grade: clip(b.grade, 24),
     tag: b.tag,
-    inputs: (Array.isArray(b.inputs) ? b.inputs : []).slice(0, 8).map((i) => ({
+    inputs: (Array.isArray(b.inputs) ? b.inputs : []).slice(0, 8).filter((i) => i && typeof i === 'object').map((i) => ({
       label: clip(i.label, 40), value: clip(i.display, 40), effect: Number.isFinite(i.effect) ? Math.round(i.effect * 100) / 100 : null,
     })),
     place: Number.isFinite(lat) && Number.isFinite(lon) ? { lat: Math.round(lat * 100) / 100, lon: Math.round(lon * 100) / 100 } : null,
   };
 }
 
-export default async function explain({ method, body }, env, deps = {}) {
+// It spends Warren's Gemini quota, so it is guarded: same-origin requests
+// only, at most PER_IP new explanations per caller per window, and identical
+// readings are answered from a cache without a new call.
+const WINDOW_MS = 10 * 60 * 1000;
+const PER_IP = 10;
+const hits = new Map(); // ip -> timestamps
+const answers = new Map(); // reading -> { text, model }
+
+function allow(ip) {
+  const now = Date.now();
+  const list = (hits.get(ip) || []).filter((t) => now - t < WINDOW_MS);
+  if (list.length >= PER_IP) { hits.set(ip, list); return false; }
+  list.push(now);
+  hits.set(ip, list);
+  if (hits.size > 5000) hits.clear();
+  return true;
+}
+
+export default async function explain({ method, body, ip = 'local', headers = {} }, env, deps = {}) {
   const key = env.GEMINI_API_KEY;
   if (method === 'GET') return json(200, { enabled: !!key });
   if (method !== 'POST') return json(405, { error: 'method' });
   if (!key) return json(404, { error: 'off' });
+  const site = headers['sec-fetch-site'];
+  if (site && site !== 'same-origin') return json(403, { error: 'forbidden', message: 'Explanations are only for this site.' });
   const r = validate(body);
   if (!r) return badRequest('Send type, value, tag, and optionally unit, grade, inputs and place.');
+  const cacheKey = JSON.stringify(r);
+  if (answers.has(cacheKey)) return json(200, answers.get(cacheKey));
+  if (!allow(ip)) return json(429, { error: 'rate', source: 'HowPolluted', message: 'Too many explanations for now. Try again in a few minutes.' }, { 'Retry-After': '600' });
   const model = env.EXPLAIN_MODEL || 'gemini-3.5-flash-lite';
   const { fetch: fetchImpl = fetch } = deps;
   const ctl = new AbortController();
@@ -63,6 +87,8 @@ export default async function explain({ method, body }, env, deps = {}) {
     const data = await res.json();
     const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('').trim();
     if (!text) return json(502, { error: 'source', source: 'Gemini', message: 'Gemini sent no text' });
+    if (answers.size > 1000) answers.clear();
+    answers.set(cacheKey, { text, model });
     return json(200, { text, model });
   } catch (err) {
     return json(502, { error: 'source', source: 'Gemini', message: err.name === 'AbortError' ? 'Gemini timed out' : 'Gemini could not be reached' });

@@ -25,3 +25,9 @@ test('an unknown type or a bad point falls back to the globe with an error', () 
   assert.equal(bad.name, 'globe');
   assert.match(bad.params.error, /coordinates/i);
 });
+
+test('a malformed escape in the URL goes to the globe with an error', () => {
+  const r = matchRoute('#/at/%ZZ,1');
+  assert.equal(r.name, 'globe');
+  assert.match(r.params.error, /coordinates/i);
+});

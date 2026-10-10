@@ -122,6 +122,7 @@ export function createGlobe(canvas, { texture, onPick, onHover, reducedMotion })
   }
 
   function onDown(e) {
+    if (fly) return; // the camera is flying to a chosen point; let it land
     canvas.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.size === 1) { downAt = { x: e.clientX, y: e.clientY }; moved = 0; }

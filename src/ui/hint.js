@@ -17,17 +17,22 @@ export function createHint(root = document.body) {
   const still = reducedMotion();
   const onMove = (e) => { tx = e.clientX + 46; ty = e.clientY + 46; };
   addEventListener('pointermove', onMove, { passive: true });
+  let on = false;
+  // The loop runs only while the disc is shown (and a beat after, for the fade).
   const tick = () => {
     const k = still ? 1 : 0.18;
     x += (tx - x) * k;
     y += (ty - y) * k;
     el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-    raf = requestAnimationFrame(tick);
+    raf = on ? requestAnimationFrame(tick) : 0;
   };
-  raf = requestAnimationFrame(tick);
   return {
-    show(text) { el.textContent = text; el.classList.add('is-on'); },
-    hide() { el.classList.remove('is-on'); },
+    show(text) {
+      el.textContent = text;
+      el.classList.add('is-on');
+      if (!on) { on = true; x = tx; y = ty; cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
+    },
+    hide() { el.classList.remove('is-on'); on = false; },
     destroy() {
       cancelAnimationFrame(raf);
       removeEventListener('pointermove', onMove);

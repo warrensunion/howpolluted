@@ -96,8 +96,8 @@
 .gl-credit { margin: 28px 0 0; color: #6c6a64; font-size: 12px; }
 
 /* fallback flat map */
-.gl-flat { position: absolute; inset: 22% 0; display: grid; place-items: center; }
-.gl-flat img { width: 100%; border: 1.5px solid var(--ink); border-radius: var(--r-frame); cursor: crosshair; }
+.gl-flat { position: absolute; left: 0; right: 0; top: 50%; translate: 0 -50%; aspect-ratio: 2; }
+.gl-flat img { display: block; width: 100%; height: 100%; border: 1.5px solid var(--ink); border-radius: var(--r-frame); cursor: crosshair; }
 .gl-flat-pin {
   position: absolute;
   width: 14px;

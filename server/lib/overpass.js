@@ -100,12 +100,18 @@ export function measureOsm(data, lat, lon, radiusM) {
   };
 }
 
-export async function fetchOsm(lat, lon, radiusM, { fetch: fetchImpl = fetch, timeoutMs = 9000 } = {}) {
+// One deadline for all mirrors (18 s), each try at most 9 s, so the whole
+// estimate stays well inside the function's 30 s and a slow day reads as
+// "Overpass timed out", not a platform 504.
+export async function fetchOsm(lat, lon, radiusM, { fetch: fetchImpl = fetch, timeoutMs = 9000, deadlineMs = 18000 } = {}) {
   const body = `data=${encodeURIComponent(overpassQuery(lat, lon, radiusM))}`;
+  const end = Date.now() + deadlineMs;
   let last = 'OpenStreetMap could not be reached';
   for (const url of ENDPOINTS) {
+    const left = end - Date.now();
+    if (left <= 50) { last = 'OpenStreetMap (Overpass) timed out'; break; }
     const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), timeoutMs);
+    const timer = setTimeout(() => ctl.abort(), Math.min(timeoutMs, left));
     try {
       const res = await fetchImpl(url, {
         method: 'POST',
@@ -113,7 +119,13 @@ export async function fetchOsm(lat, lon, radiusM, { fetch: fetchImpl = fetch, ti
         body,
         signal: ctl.signal,
       });
-      if (res.ok) return measureOsm(await res.json(), lat, lon, radiusM);
+      if (res.ok) {
+        const data = await res.json();
+        // Overpass under load answers 200 with a runtime-error remark and
+        // missing elements: that is a failure, not a place with no roads.
+        if (/runtime (error|remark)/i.test(data.remark || '')) { last = 'OpenStreetMap (Overpass) timed out'; continue; }
+        return measureOsm(data, lat, lon, radiusM);
+      }
       last = res.status === 429 || res.status === 504 ? 'OpenStreetMap (Overpass) is busy' : `Overpass answered ${res.status}`;
     } catch (err) {
       last = err.name === 'AbortError' ? 'OpenStreetMap (Overpass) timed out' : 'OpenStreetMap could not be reached';

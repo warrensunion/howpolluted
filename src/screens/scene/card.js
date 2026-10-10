@@ -61,7 +61,8 @@ export function renderCard(host, r, { explainEnabled, onReplay, onAnother, onNew
         <dl>${inputs.map((i) => `<div><dt>${esc(i.label)}</dt><dd>${esc(i.display ?? '')}</dd><dd class="sc-card-eff">${i.effect >= 0 ? '+' : ''}${i.effect.toFixed(r.kind === 'sound' ? 1 : 2)} ${r.kind === 'sound' ? 'dB' : '%'}</dd></div>`).join('')}</dl>
         ${(r.missing || []).length ? `<p class="sc-card-small">Could not be read: ${esc(r.missing.join(', '))}.</p>` : ''}
       </details>` : ''}
-      ${r.kind === 'air' && r.air ? `<p class="sc-card-small">Also over the last 24 h: PM10 ${r.air.pm10} µg/m³, NO₂ ${r.air.no2} µg/m³, ozone ${r.air.o3} µg/m³.</p>` : ''}
+      ${r.kind === 'air' && r.air ? (() => { const parts = [['PM10', r.air.pm10], ['NO₂', r.air.no2], ['ozone', r.air.o3]].filter(([, v]) => typeof v === 'number').map(([n, v]) => `${n} ${v} µg/m³`); return parts.length ? `<p class="sc-card-small">Also over the last 24 h: ${parts.join(', ')}.</p>` : ''; })() : ''}
+      ${(r.failed || []).map((f) => `<p class="sc-card-small sc-card-failed">${esc(f.message)}, so its inputs were left out.</p>`).join('')}
       ${(r.notes || []).map((n) => `<p class="sc-card-small">${esc(n)}</p>`).join('')}
       <p class="sc-card-sources">Data: ${(r.sources || []).map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>${s.license ? ` (${esc(s.license)})` : ''}`).join('; ')}.</p>
       ${explainEnabled ? '<div class="sc-card-explain"><button class="hp-btn hp-btn--ghost" data-act="explain" type="button"><span>Explain this</span></button><p class="sc-card-ai" aria-live="polite"></p></div>' : ''}

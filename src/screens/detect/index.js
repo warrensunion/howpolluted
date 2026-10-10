@@ -81,9 +81,9 @@ export default function detectScreen(root, { go, params }) {
       const sure = body.agreement === null
         ? body.note
         : `${Math.round(body.agreement * 100)}% of the ${body.pixels} pixels (10 m each) around this point agree.`;
-      const shown = plateIsExact(body.code, body.plate) ? '' : `<p class="dt-plate-note">Shown on our ${body.plate} scene.</p>`;
+      const shown = body.code === null ? `<p class="dt-plate-note">Shown on our ${body.plate} scene.</p>` : plateIsExact(body.code, body.plate) ? '' : `<p class="dt-plate-note">Shown on our ${body.plate} scene.</p>`;
       read.innerHTML = `
-        <p class="dt-kicker"><span class="hp-tag hp-tag--measured">Measured</span></p>
+        ${body.agreement === null ? '' : '<p class="dt-kicker"><span class="hp-tag hp-tag--measured">Measured</span></p>'}
         <h1 class="dt-class">${body.label}</h1>
         <p class="dt-sure">${sure}</p>
         ${shown}

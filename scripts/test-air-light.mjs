@@ -51,3 +51,10 @@ test('light with a grid gives the ratio to the natural sky and its grade', async
   assert.equal(r.body.grade, 'Mildly poor'); // 2x natural: yellow
   assert.equal(r.body.tag, 'Modelled');
 });
+
+test('light outside the atlas is not-available, not a pristine sky', async () => {
+  const grid = { sample: () => null, meta: { source: 'atlas', url: 'u', license: 'CC BY-NC 4.0' } };
+  const r = await light({ method: 'GET', query: { lat: '-80', lon: '0' } }, {}, { grid });
+  assert.equal(r.status, 503);
+  assert.equal(r.body.error, 'not-available');
+});

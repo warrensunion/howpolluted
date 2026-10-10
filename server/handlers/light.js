@@ -23,7 +23,10 @@ export default async function light({ method, query }, _env, deps = {}) {
       message: 'The sky-brightness atlas has not been added to HowPolluted yet.',
     });
   }
-  const mcd = grid.sample(p.lat, p.lon) ?? 0;
+  const mcd = grid.sample(p.lat, p.lon);
+  if (mcd === null || mcd === undefined) {
+    return json(503, { error: 'not-available', source: SOURCE, message: 'This point is outside the sky-brightness atlas.' });
+  }
   const value = mcd / NATURAL_MCD;
   return json(200, {
     kind: 'light',

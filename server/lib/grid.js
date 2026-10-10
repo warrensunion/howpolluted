@@ -2,14 +2,16 @@
 // equirectangular, north to south, one value per cell, stored as log1p-scaled
 // 16-bit integers and gzipped. Log scale because both quantities span five
 // orders of magnitude and what matters is the ratio, not the last person or
-// the last microcandela; 16 bits keeps the round trip within 0.5%.
+// the last microcandela; 16 bits keeps the round trip within 0.5%. A cell
+// with no data (NaN when built) samples as null, never as zero.
 //
 // Files: data/<name>.json (the header below) + data/<name>.bin.gz. Read only
 // by the server, so visitors never download them.
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 
-const U16 = 65535;
+const U16 = 65534; // largest value; 65535 is the no-data sentinel
+const NODATA = 65535;
 
 export function encodeGrid(values, meta) {
   let max = 0;
@@ -18,9 +20,9 @@ export function encodeGrid(values, meta) {
   const u = new Uint16Array(values.length);
   for (let i = 0; i < values.length; i++) {
     const v = values[i];
-    u[i] = Number.isFinite(v) && v > 0 ? Math.min(U16, Math.round(Math.log1p(v) * scale)) : 0;
+    u[i] = Number.isNaN(v) ? NODATA : Number.isFinite(v) && v > 0 ? Math.min(U16, Math.round(Math.log1p(v) * scale)) : 0;
   }
-  const header = { ...meta, encoding: 'log1p-u16', scale };
+  const header = { ...meta, encoding: 'log1p-u16', scale, nodataValue: NODATA };
   const body = zlib.gzipSync(Buffer.from(u.buffer), { level: 9 });
   return { header, body };
 }
@@ -37,6 +39,7 @@ export function decodeGrid(header, body) {
       const col = Math.min(w - 1, Math.max(0, Math.floor((lon - west) / step)));
       const row = Math.min(h - 1, Math.max(0, Math.floor((north - lat) / step)));
       const q = u[row * w + col];
+      if (header.nodataValue !== undefined && q === header.nodataValue) return null;
       return q === 0 ? 0 : Math.expm1(q / scale);
     },
   };

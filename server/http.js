@@ -37,7 +37,12 @@ function send(res, out) {
 }
 
 async function readBody(req, limit) {
-  if (req.body !== undefined) return req.body;
+  // Vercel pre-parses JSON through a getter that throws on bad JSON.
+  try {
+    if (req.body !== undefined) return JSON.stringify(req.body).length > limit ? Symbol.for('too-big') : req.body;
+  } catch {
+    return Symbol.for('bad-json');
+  }
   const chunks = [];
   let size = 0;
   for await (const c of req) {
@@ -61,7 +66,11 @@ export function toNode(handler, { bodyLimit = 8192 } = {}) {
         if (body === Symbol.for('too-big')) return send(res, json(413, { error: 'too-large' }));
         if (body === Symbol.for('bad-json')) return send(res, badRequest('Body is not JSON.'));
       }
-      send(res, await handler({ method: req.method, query, body }, process.env));
+      // The caller's address: Vercel's edge sets x-real-ip / x-forwarded-for
+      // (first hop); locally it is the socket. Used only for rate limits.
+      const fwd = String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+      const ip = fwd || req.socket?.remoteAddress || 'local';
+      send(res, await handler({ method: req.method, query, body, ip, headers: req.headers }, process.env));
     } catch (err) {
       console.error('[api]', err);
       send(res, json(500, { error: 'server', message: 'Something went wrong on our side.' }));

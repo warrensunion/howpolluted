@@ -48,6 +48,7 @@ export default function sceneScreen(root, { go, params }) {
   let scene = null;
   let closeCard = null;
   let result = null;
+  let restTimer = 0;
 
   const leave = async (path) => {
     await coverIn();
@@ -55,6 +56,7 @@ export default function sceneScreen(root, { go, params }) {
   };
 
   async function run() {
+    clearTimeout(restTimer);
     closeCard?.();
     closeCard = null;
     scene?.destroy();
@@ -74,14 +76,22 @@ export default function sceneScreen(root, { go, params }) {
     el.classList.remove('is-loading');
     coverOut();
     el.classList.add('is-titled');
-    scene = mod.mount(world, result, { still, hint, failed: !!result.error });
-    if (!result.error) await scene.play();
+    // A picture that fails to draw still ends on the card: the number was
+    // read, only the scene is missing, and the card says so.
+    try {
+      scene = mod.mount(world, result, { still, hint, failed: !!result.error });
+      if (!result.error) await scene.play();
+    } catch (err) {
+      console.error('[scene] the picture failed', err);
+      result = { ...result, notes: [...(result.notes || []), 'The picture for this scene could not be drawn; the number above is unaffected.'] };
+    }
     if (!alive) return;
     el.classList.add('is-done');
     hint.hide();
     // Endless motion stops once the card is up (dust, bobbing, rings), so
     // nothing moves on its own for longer than the scene itself.
-    setTimeout(() => { if (alive) scene?.rest?.(); }, still ? 0 : 4000);
+    const resting = scene;
+    restTimer = setTimeout(() => { if (alive && scene === resting) resting?.rest?.(); }, still ? 0 : 4000);
     closeCard = renderCard(el, result, {
       explainEnabled: explainOn,
       onReplay: () => { if (result.error) result = null; run(); },
@@ -91,12 +101,15 @@ export default function sceneScreen(root, { go, params }) {
   }
   run().catch((err) => {
     console.error('[scene]', err);
-    el.querySelector('.sc-loading').textContent = 'Something went wrong drawing this scene.';
+    coverOut();
+    el.classList.add('is-loading');
+    el.querySelector('.sc-loading').textContent = 'This scene could not be loaded. Check your connection and reload.';
   });
 
   return {
     destroy() {
       alive = false;
+      clearTimeout(restTimer);
       scene?.destroy();
       closeCard?.();
       hint.destroy();

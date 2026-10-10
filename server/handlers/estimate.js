@@ -55,7 +55,7 @@ export default async function estimate({ method, query }, _env, deps = {}) {
     railDensity: o.railDensity ?? null,
     airportKm: o.airportKm ?? null,
     coastKm: o.coastKm ?? null,
-    terrainCode: terrain.status === 'fulfilled' && terrain.value ? terrain.value.code : null,
+    terrainCode: terrain.status === 'fulfilled' && terrain.value ? terrain.value.code ?? null : null,
   };
   const e = kind === 'litter' ? litterEstimate(inputs) : soundEstimate(inputs);
   // An estimate from one input or none is the formula's baseline, not a
@@ -64,7 +64,12 @@ export default async function estimate({ method, query }, _env, deps = {}) {
   if (present < 2) {
     return json(503, { error: 'source', kind, failed, message: 'Too few of the estimate\'s inputs could be read here to give a number.' });
   }
-  const sources = [popSource(), OSM].concat(kind === 'litter' ? [WORLDCOVER] : []);
+  // Credit only the sources that answered; the ones that failed are listed
+  // in `failed` and named on the card.
+  const sources = [];
+  if (people.status === 'fulfilled') sources.push(popSource());
+  if (osm.status === 'fulfilled') sources.push(OSM);
+  if (kind === 'litter' && terrain.status === 'fulfilled' && terrain.value?.code) sources.push(WORLDCOVER);
   const body = {
     kind,
     tag: 'Estimate',

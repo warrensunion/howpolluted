@@ -46,7 +46,8 @@ function rangeSource(url, fetchImpl, timeoutMs) {
       try {
         const res = await fetchImpl(url, { headers: { Range: `bytes=${offset}-${offset + length - 1}` }, signal: ctl.signal });
         if (res.status === 404) return null;
-        if (res.status !== 206 && res.status !== 200) throw new SourceError(SOURCE.name, `WorldCover answered ${res.status}`);
+        // Only a ranged answer: a 200 would be the whole 100 MB tile.
+        if (res.status !== 206) throw new SourceError(SOURCE.name, `WorldCover answered ${res.status}`);
         return new Uint8Array(await res.arrayBuffer());
       } catch (err) {
         if (err instanceof SourceError) throw err;
@@ -73,6 +74,15 @@ async function loadHeader(source) {
 }
 
 export async function classifyPoint(lat, lon, { fetch: fetchImpl = fetch, timeoutMs = 8000 } = {}) {
+  // WorldCover stops at 60°S: a missing tile there is not ocean, it is no
+  // reading at all. Shown on the snow scene, said to be a stand-in.
+  if (lat < -60) {
+    return {
+      code: null, label: 'Outside WorldCover', plate: 'snow', agreement: null, pixels: 0,
+      note: 'WorldCover stops at 60°S, so there is no land-cover reading here (most of Antarctica is snow and ice).',
+      source: SOURCE,
+    };
+  }
   const name = tileName(lat, lon);
   const url = tileUrl(name);
   const source = rangeSource(url, fetchImpl, timeoutMs);

@@ -131,6 +131,13 @@
 
 /* notches: keep the corner pieces inside the safe area */
 @supports (padding: env(safe-area-inset-top)) {
-  .sc-back { top: max(28px, env(safe-area-inset-top)); left: max(32px, env(safe-area-inset-left)); }
-  .sc-card { right: max(clamp(16px, 3vw, 48px), env(safe-area-inset-right)); }
+  @media (min-width: 641px) {
+    .sc-back { top: max(28px, env(safe-area-inset-top)); left: max(32px, env(safe-area-inset-left)); }
+    .sc-card { right: max(clamp(16px, 3vw, 48px), env(safe-area-inset-right)); }
+  }
+  @media (max-width: 640px) {
+    .sc-back { top: max(14px, env(safe-area-inset-top)); }
+    .sc-card { bottom: max(10px, env(safe-area-inset-bottom)); }
+  }
 }
+.hp-still .sc-loading::after { animation: none; }

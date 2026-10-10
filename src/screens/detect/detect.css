@@ -131,3 +131,4 @@
 }
 .hp-still .dt-card, .hp-still .dt-pick li { animation: none; }
 .hp-still .dt-world { transition: opacity 0.2s; scale: 1; }
+.hp-still .dt-reading::after { animation: none; }

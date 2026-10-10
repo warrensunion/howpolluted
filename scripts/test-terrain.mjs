@@ -146,3 +146,11 @@ test('BigTIFF strips read back exactly', async () => {
   const win = await readWindow(src, info, 0, 0, 4, 2);
   assert.deepEqual([...win.data], vals);
 });
+
+test('south of 60°S is outside WorldCover, not open ocean', async () => {
+  const r = await classifyPoint(-75, 0, { fetch: fixtureFetch({ status: 404 }) });
+  assert.equal(r.code, null);
+  assert.equal(r.label, 'Outside WorldCover');
+  assert.equal(r.plate, 'snow');
+  assert.match(r.note, /60°S/);
+});

@@ -112,3 +112,27 @@ test('with almost every input missing there is no number, only the failures', as
   assert.equal(out.body.value, undefined);
   assert.ok(out.body.failed.length >= 2);
 });
+
+test('Overpass 200 with a runtime-error remark is a failure, not empty streets', async () => {
+  const { fetchOsm } = await import('../server/lib/overpass.js');
+  const body = JSON.stringify({ elements: [], remark: 'runtime error: Query timed out in "query" at line 3 after 21 seconds.' });
+  await assert.rejects(fetchOsm(43.65, -79.38, 1000, { fetch: async () => new Response(body, { status: 200 }) }), (e) => /OpenStreetMap/.test(e.source));
+});
+
+test('all Overpass mirrors share one deadline', async () => {
+  const { fetchOsm } = await import('../server/lib/overpass.js');
+  const hang = (url, init) => new Promise((_, rej) => init.signal.addEventListener('abort', () => rej(Object.assign(new Error('aborted'), { name: 'AbortError' }))));
+  const t0 = Date.now();
+  await assert.rejects(fetchOsm(1, 1, 1000, { fetch: hang, deadlineMs: 300 }));
+  assert.ok(Date.now() - t0 < 700, `took ${Date.now() - t0} ms`);
+});
+
+test('a failed source is not credited, and is listed as failed', async () => {
+  const out = await estimate({ method: 'GET', query: { lat: '43.65', lon: '-79.38', kind: 'litter' } }, {}, {
+    fetch: async () => new Response('busy', { status: 429 }),
+    classify: stubTerrain,
+    pop: () => 3000,
+  });
+  assert.ok(!out.body.sources.some((s) => /OpenStreetMap/.test(s.name)));
+  assert.ok(out.body.failed.some((f) => /OpenStreetMap/.test(f.source)));
+});

@@ -10,7 +10,9 @@ export function matchRoute(hash) {
   const path = String(hash || '').replace(/^#/, '') || '/';
   const m = /^\/at\/([^/]+)(?:\/([a-z]+))?\/?$/.exec(path);
   if (!m) return { name: 'globe', params: {} };
-  const point = parseAt(decodeURIComponent(m[1]));
+  let raw;
+  try { raw = decodeURIComponent(m[1]); } catch { raw = ''; }
+  const point = parseAt(raw);
   if (!point) return { name: 'globe', params: { error: 'Those coordinates are not on Earth.' } };
   if (!m[2]) return { name: 'detect', params: { ...point } };
   if (!TYPES.includes(m[2])) return { name: 'globe', params: {} };

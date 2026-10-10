@@ -42,7 +42,8 @@ export function mount(host, result, { still, hint, failed }) {
   const g = canvas.getContext('2d');
   const px = still ? null : parallax(wrap, [[back, 10], [fg, 26]]);
   if (failed) wrap.classList.add('is-failed');
-  if (water) result.notes = [...(result.notes || []), 'The spill in the picture is drawn to the same estimate; no dataset measures spills at this point.'];
+  const SPILL_NOTE = 'The spill in the picture covers the same share as the estimate; no dataset measures spills at this point.';
+  if (water && !(result.notes || []).includes(SPILL_NOTE)) result.notes = [...(result.notes || []), SPILL_NOTE];
 
   let raf = 0;
   let t0 = 0;
@@ -188,8 +189,8 @@ export function mount(host, result, { still, hint, failed }) {
     if (water) {
       const [oil, chem] = await Promise.all([loadImg('/art/fx/oil.webp'), loadImg('/art/fx/chemical.webp')]);
       const span = geom.ground.bottom - geom.ground.top;
-      // Spill area = the estimate's share of the water band, at least visible.
-      const area = Math.max(0.04, Math.min(0.7, (result.value / 100) * 3)) * geom.w * span;
+      // Spill area = exactly the estimate's share of the water band.
+      const area = Math.min(1, result.value / 100) * geom.w * span;
       const ry = Math.sqrt(area / (Math.PI * (geom.w / span) * 0.9)) ;
       slick = {
         cx: geom.w * 0.55, cy: geom.ground.top + span * 0.45,

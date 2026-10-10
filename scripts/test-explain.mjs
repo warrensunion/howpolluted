@@ -29,7 +29,7 @@ test('with a key: GET says enabled', async () => {
 
 test('the point is rounded to 2 decimals before it leaves', async () => {
   const cap = {};
-  const r = await explain({ method: 'POST', query: {}, body: BODY }, { GEMINI_API_KEY: KEY }, { fetch: gemini(cap) });
+  const r = await explain({ method: 'POST', query: {}, body: { ...BODY, value: 100 } }, { GEMINI_API_KEY: KEY }, { fetch: gemini(cap) });
   assert.equal(r.status, 200);
   assert.equal(r.body.text, 'Plain words.');
   const sent = JSON.stringify(cap.body);
@@ -39,7 +39,7 @@ test('the point is rounded to 2 decimals before it leaves', async () => {
 
 test('the key goes in a header, never in the URL or the reply', async () => {
   const cap = {};
-  const r = await explain({ method: 'POST', query: {}, body: BODY }, { GEMINI_API_KEY: KEY }, { fetch: gemini(cap) });
+  const r = await explain({ method: 'POST', query: {}, body: { ...BODY, value: 101 } }, { GEMINI_API_KEY: KEY }, { fetch: gemini(cap) });
   assert.ok(!cap.url.includes(KEY));
   assert.equal(cap.init.headers['x-goog-api-key'], KEY);
   assert.ok(!JSON.stringify(r).includes(KEY));
@@ -47,12 +47,12 @@ test('the key goes in a header, never in the URL or the reply', async () => {
 
 test('the prompt keeps an estimate an estimate', async () => {
   const cap = {};
-  await explain({ method: 'POST', query: {}, body: BODY }, { GEMINI_API_KEY: KEY }, { fetch: gemini(cap) });
+  await explain({ method: 'POST', query: {}, body: { ...BODY, value: 102 } }, { GEMINI_API_KEY: KEY }, { fetch: gemini(cap) });
   assert.match(JSON.stringify(cap.body), /estimate/i);
 });
 
 test('Gemini failing is a 502 that names it; a malformed body is a 400', async () => {
-  const bad = await explain({ method: 'POST', query: {}, body: BODY }, { GEMINI_API_KEY: KEY }, { fetch: gemini({}, { status: 500 }) });
+  const bad = await explain({ method: 'POST', query: {}, body: { ...BODY, value: 103 } }, { GEMINI_API_KEY: KEY }, { fetch: gemini({}, { status: 500 }) });
   assert.equal(bad.status, 502);
   assert.equal(bad.body.source, 'Gemini');
   assert.equal((await explain({ method: 'POST', query: {}, body: { type: 'x' } }, { GEMINI_API_KEY: KEY })).status, 400);
@@ -68,4 +68,18 @@ test('a body over 8 KB is refused with 413 before any handler runs', async () =>
   await toNode(async () => { called = true; return { status: 200, body: {} }; })(req, res);
   assert.equal(res.statusCode, 413);
   assert.equal(called, false);
+});
+
+test('explain is rate limited per caller', async () => {
+  const cap = {};
+  let last;
+  for (let i = 0; i < 12; i++) {
+    last = await explain({ method: 'POST', query: {}, body: { ...BODY, value: 4.2 + i }, ip: '9.9.9.9' }, { GEMINI_API_KEY: KEY }, { fetch: gemini(cap) });
+  }
+  assert.equal(last.status, 429);
+});
+
+test('a null input is a 400, not a crash', async () => {
+  const r = await explain({ method: 'POST', query: {}, body: { ...BODY, inputs: [null] } }, { GEMINI_API_KEY: KEY }, { fetch: gemini({}) });
+  assert.equal(r.status, 400);
 });

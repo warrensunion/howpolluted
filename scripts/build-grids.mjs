@@ -71,7 +71,9 @@ export async function build(kind, file) {
   const [sx, sy] = info.pixelScale;
   const per = Math.round(STEP / sx);
   if (Math.abs(per * sx - STEP) > 1e-9 || Math.abs(sx - sy) > 1e-12) throw new Error(`source pixel ${sx} does not divide ${STEP}°`);
-  const out = new Float32Array(W * H);
+  // Cells the source does not cover are no-data (NaN) for the atlas - a
+  // sky outside it must not read as pristine - and zero people for pop.
+  const out = new Float32Array(W * H).fill(spec.mode === 'density' ? 0 : NaN);
   const nodata = info.nodata;
   const cache = new Map();
   let band = -1;
@@ -100,7 +102,7 @@ export async function build(kind, file) {
           n++;
         }
       }
-      out[row * W + col] = spec.mode === 'density' ? sum / cellArea(lat) : n ? sum / n : 0;
+      out[row * W + col] = spec.mode === 'density' ? sum / cellArea(lat) : n ? sum / n : NaN;
     }
     if (row % 100 === 0) process.stdout.write(`\r${kind} row ${row}/${H}`);
   }

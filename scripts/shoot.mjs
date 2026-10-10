@@ -27,6 +27,7 @@ const TERRAIN = {
   land: { code: 50, label: 'Built-up', plate: 'land', agreement: 0.86, pixels: 441, source: WC },
   snow: { code: 70, label: 'Snow and ice', plate: 'snow', agreement: 1, pixels: 441, source: WC },
   water: { code: 80, label: 'Permanent water', plate: 'water', agreement: 0.97, pixels: 231, source: WC },
+  outside: { code: null, label: 'Outside WorldCover', plate: 'snow', agreement: null, pixels: 0, note: 'WorldCover stops at 60°S, so there is no land-cover reading here (most of Antarctica is snow and ice).', source: WC },
   ocean: { code: 80, label: 'Open ocean', plate: 'water', agreement: null, pixels: 0, note: 'No WorldCover tile covers this point: it is outside WorldCover\'s land tiles, so open ocean.', source: WC },
 };
 const SOURCES = [
@@ -94,6 +95,9 @@ const STATES = [
   { name: '26-sound-estimate-failed', url: `/?intro=0#/at/${P.toronto}/sound`, stub: { soundFail: true }, waitFor: '.sc-card.is-in', wait: 1000 },
   { name: '27-explain', url: `/?intro=0#/at/${P.toronto}/litter`, stub: { explain: true }, waitFor: '.sc-card.is-in', act: async (p) => { await p.click('[data-act=explain]'); await p.waitForSelector('.sc-card-ai:not(:empty)'); }, wait: 800 },
   { name: '28-reduced-motion-litter', url: `/?intro=0&motion=reduce#/at/${P.toronto}/litter`, waitFor: '.sc-card.is-in', wait: 800 },
+  { name: '30-detect-antarctica', url: '/?intro=0#/at/-75.0000,0.0000', stub: { terrain: 'outside' }, waitFor: '.dt.has-world', wait: 1600 },
+  { name: '31-replay-ends-on-card', url: `/?intro=0#/at/${P.toronto}/air`, stub: { pm: 30 }, waitFor: '.sc-card.is-in', act: async (p) => { await p.click('[data-act=replay]'); await p.waitForTimeout(1500); await p.waitForSelector('.sc-card.is-in', { timeout: 30000 }); }, wait: 800 },
+  { name: '32-litter-with-failed-source', url: `/?intro=0#/at/${P.toronto}/litter`, stub: { litter: { failed: [{ source: 'OpenStreetMap (Overpass API)', message: 'OpenStreetMap (Overpass) is busy' }], missing: ['Road density', 'Distance to coast'], confidence: 'low', sources: [SOURCES[0], WC], inputs: [LITTER.inputs[0], LITTER.inputs[1], LITTER.inputs[4]], value: 3.4, grade: 'Moderate' } }, waitFor: '.sc-card.is-in', wait: 800 },
   { name: '29-reduced-motion-globe', url: '/?intro=0&motion=reduce', waitFor: '.gl.is-in', wait: 1500 },
 ];
 
@@ -165,8 +169,14 @@ for (const size of SIZES) {
       if (st.act && st.waitFor?.startsWith('.sc-card')) await st.act(page);
       await page.waitForTimeout(st.wait || 500);
       await page.screenshot({ path: path.join(dir, `${st.name}.png`) });
-      const overflow = await page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - innerWidth);
-      if (overflow > 1) problems.push(`${size} ${st.name}: ${overflow}px sideways scroll`);
+      // The page never scrolls (fixed app), so check what a person would
+      // miss instead: a panel or control cut off by the viewport's sides.
+      const cut = await page.evaluate(() => [...document.querySelectorAll('.sc-card, .dt-card, .gl-panel, .hp-btn, .sc-back, .dt-back, .lt-tally, .ar-tally, .li-tally, .so-tally, .so-toggle')]
+        .filter((e) => e.offsetParent || getComputedStyle(e).position === 'fixed')
+        .map((e) => [e.className.split(' ')[0], e.getBoundingClientRect()])
+        .filter(([, r]) => r.width && (r.left < -1 || r.right > innerWidth + 1))
+        .map(([c, r]) => `${c} ${Math.round(r.left)}..${Math.round(r.right)}`));
+      for (const c of cut) problems.push(`${size} ${st.name}: cut off at the side: ${c}`);
     } catch (err) {
       problems.push(`${size} ${st.name}: ${err.message.split('\n')[0]}`);
       await page.screenshot({ path: path.join(dir, `${st.name}-FAILED.png`) }).catch(() => {});

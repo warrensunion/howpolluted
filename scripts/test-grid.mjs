@@ -37,3 +37,10 @@ test('real population grid: Toronto is dense, the mid-Pacific is empty', { skip:
   assert.equal(pop.sample(0, -150), 0);
   assert.equal(pop.meta.license, 'CC BY 4.0');
 });
+
+test('cells with no data sample as null, not zero', () => {
+  const values = Float32Array.from([NaN, 1, 2, 3, 4, 5, 6, 7]);
+  const g = decodeGrid(...Object.values(encodeGrid(values, meta)));
+  assert.equal(g.sample(45, -135), null);
+  assert.equal(encodeGrid(Float32Array.from([0, 0, 0, 0, 0, 0, 0, 0]), meta).header.nodataValue, 65535);
+});
