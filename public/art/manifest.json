@@ -1,0 +1,52 @@
+{
+ "plates/land.webp": {
+  "w": 1536,
+  "h": 1024,
+  "kind": "plate"
+ },
+ "plates/land-1280.webp": {
+  "w": 1280,
+  "h": 853,
+  "kind": "plate"
+ },
+ "plates/snow.webp": {
+  "w": 1536,
+  "h": 1024,
+  "kind": "plate"
+ },
+ "plates/snow-1280.webp": {
+  "w": 1280,
+  "h": 853,
+  "kind": "plate"
+ },
+ "plates/water.webp": {
+  "w": 1536,
+  "h": 1024,
+  "kind": "plate"
+ },
+ "plates/water-1280.webp": {
+  "w": 1280,
+  "h": 853,
+  "kind": "plate"
+ },
+ "plates/night-city.webp": {
+  "w": 1536,
+  "h": 1024,
+  "kind": "plate"
+ },
+ "plates/night-city-1280.webp": {
+  "w": 1280,
+  "h": 853,
+  "kind": "plate"
+ },
+ "fx/oil.webp": {
+  "w": 1024,
+  "h": 1024,
+  "kind": "texture"
+ },
+ "fx/chemical.webp": {
+  "w": 1024,
+  "h": 1024,
+  "kind": "texture"
+ }
+}

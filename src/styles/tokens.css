@@ -1,0 +1,64 @@
+/* The design tokens, sampled from the reference frames
+   (design-reference/makemepulse/TEARDOWN.md): an inked storybook on warm
+   paper, slate for depth, a few soft pastels for the land. One theme - the
+   paper - for every screen; the scenes bring their own painted light. */
+
+@font-face {
+  font-family: 'Archivo Expanded';
+  src: url('/fonts/archivo-expanded-latin.woff2') format('woff2');
+  font-weight: 800 900;
+  font-stretch: 125%;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Montserrat';
+  src: url('/fonts/montserrat-latin.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+:root {
+  /* paper and ink */
+  --paper: #f1ede5;
+  --paper-deep: #e6dfd3;
+  --ink: #2b2d3a;
+  --ink-soft: #4a4c5a;
+  --slate: #60657c;
+  --slate-deep: #4c5168;
+  --slate-light: #767d95;
+  /* land pastels, for accents and grades */
+  --blush: #f3e2dc;
+  --mint: #c0e4c8;
+  --leaf: #78b69b;
+  --teal: #6eacb2;
+  --rose: #a86a6a;
+  --crystal: #c0d5e9;
+  /* grades: one hue family walking from leaf to rose */
+  --grade-0: #4f8f6f;
+  --grade-1: #7aa46a;
+  --grade-2: #c39a4a;
+  --grade-3: #c47a54;
+  --grade-4: #a8524f;
+
+  --font-display: 'Archivo Expanded', 'Arial Black', sans-serif;
+  --font-ui: 'Montserrat', system-ui, sans-serif;
+
+  /* motion: measured on the reference (TEARDOWN "Timings") */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1); /* Power3.easeOut-like */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-back: cubic-bezier(0.34, 1.56, 0.64, 1); /* the paper circle's pop */
+  --t-fast: 0.25s;
+  --t-med: 0.6s;
+  --t-slow: 1.2s;
+
+  /* one radius system: frames are 6px with clipped corners, pills full */
+  --r-frame: 6px;
+  --r-pill: 999px;
+
+  /* z scale */
+  --z-scene: 0;
+  --z-ui: 10;
+  --z-hint: 20;
+  --z-cover: 30;
+  --z-grain: 40;
+}

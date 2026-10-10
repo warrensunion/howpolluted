@@ -1,0 +1,85 @@
+/* The loader, timed from the reference (TEARDOWN "Timings"): the disc pops in
+   0.6 s on a back-out curve, swells 12% in 0.5 s on hover, and on Enter grows
+   to cover the screen in 0.5 s (ease-in) before the paper takes over. */
+.hp-loader {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-cover);
+  display: grid;
+  place-items: center;
+  background: var(--slate);
+  overflow: hidden;
+}
+.hp-loader__line {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 60px;
+  height: min(44vh, 360px);
+  translate: -50% -50%;
+  overflow: visible;
+  transition: opacity 0.3s var(--ease-out);
+}
+.hp-loader__line path { fill: none; stroke-linecap: round; }
+.hp-loader__ghost { stroke: var(--slate-light); stroke-width: 1.5; opacity: 0.6; }
+.hp-loader__ink { stroke: var(--paper); stroke-width: 2.5; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.hp-loader__pct {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + min(22vh, 180px) + 18px);
+  translate: -50% 0;
+  margin: 0;
+  color: var(--paper);
+  font: 700 12px/1 var(--font-ui);
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+  transition: opacity 0.3s var(--ease-out);
+}
+.hp-loader__sound {
+  position: absolute;
+  right: 40px;
+  bottom: 32px;
+  margin: 0;
+  color: var(--paper);
+  font: 500 14px/1.2 var(--font-ui);
+  opacity: 0.85;
+}
+.hp-loader.is-loaded .hp-loader__line,
+.hp-loader.is-loaded .hp-loader__pct { opacity: 0; }
+
+.hp-loader__disc {
+  --d: min(52vw, 84vh, 760px);
+  position: relative;
+  width: var(--d);
+  height: var(--d);
+  border: 0;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 0 0 1.5px var(--ink);
+  display: grid;
+  place-items: center;
+  scale: 0;
+  transition: scale 0.6s var(--ease-back);
+}
+.hp-loader__disc.is-in { scale: 1; }
+.hp-loader__disc.is-in:hover { scale: 1.12; transition: scale 0.5s var(--ease-out); }
+.hp-loader__disc:focus-visible { outline: 2px solid var(--paper); outline-offset: 10px; }
+.hp-loader__word {
+  font: 900 clamp(22px, 3.1vw, 46px)/1 var(--font-display);
+  font-stretch: 125%;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  color: var(--slate);
+}
+.hp-loader.is-entering .hp-loader__disc {
+  scale: 3.2;
+  transition: scale 0.5s cubic-bezier(0.55, 0, 1, 0.45);
+}
+.hp-loader.is-entering .hp-loader__word { opacity: 0; transition: opacity 0.2s; }
+.hp-loader.is-gone { opacity: 0; transition: opacity 0.6s var(--ease-out); pointer-events: none; }
+.hp-loader.is-entering { background: var(--paper); transition: background 0.4s 0.4s; }
+
+@media (max-width: 640px) {
+  .hp-loader__disc { --d: min(86vw, 70vh); }
+  .hp-loader__sound { right: 16px; left: 16px; text-align: center; }
+}

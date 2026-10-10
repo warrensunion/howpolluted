@@ -1,0 +1,129 @@
+/* Detect: the place's painted plate full-bleed, a paper card on the left
+   with the read and the five choices. The plate fades up when the read
+   arrives (it is the answer, drawn); until then the card stands on paper. */
+.dt {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--paper);
+}
+.dt-world {
+  position: absolute;
+  inset: -30px;
+  opacity: 0;
+  scale: 1.04;
+  transition: opacity 0.9s var(--ease-out), scale 1.6s var(--ease-out);
+}
+.dt.has-world .dt-world { opacity: 1; scale: 1; }
+.dt-plate, .dt-fg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 60%;
+}
+.dt-fg { object-position: center bottom; pointer-events: none; }
+
+.dt-back {
+  position: absolute;
+  top: 28px;
+  left: 32px;
+  z-index: 2;
+  padding: 8px 14px;
+  border-radius: var(--r-pill);
+  background: var(--paper);
+  box-shadow: 0 0 0 1.5px var(--ink);
+  color: var(--ink);
+  font: 700 13px/1 var(--font-ui);
+  text-decoration: none;
+}
+.dt-back:hover { background: var(--blush); }
+
+.dt-card {
+  position: absolute;
+  left: clamp(16px, 4vw, 64px);
+  top: 50%;
+  translate: 0 -50%;
+  z-index: 1;
+  width: min(440px, calc(100% - 32px));
+  max-height: calc(100% - 120px);
+  overflow-y: auto;
+  padding: 28px 30px 30px;
+  background: var(--paper);
+  border-radius: var(--r-frame);
+  box-shadow: 0 0 0 1.5px var(--ink), 0 0 0 6px var(--paper), 0 0 0 7.5px var(--ink), 0 18px 50px rgb(43 45 58 / 0.25);
+  animation: dt-in 0.8s var(--ease-out) both;
+}
+@keyframes dt-in { from { opacity: 0; translate: -30px -50%; } }
+.dt-where { margin: 0 0 14px; color: var(--ink-soft); font: 600 13px/1 var(--font-ui); letter-spacing: 0.04em; }
+.dt-reading { margin: 0; font-size: 17px; color: var(--ink-soft); }
+.dt-reading::after {
+  content: '';
+  display: block;
+  width: 140px;
+  height: 2px;
+  margin-top: 14px;
+  background: linear-gradient(90deg, var(--ink) 40%, transparent 40%) 0 0 / 28px 2px;
+  animation: dt-dash 0.9s linear infinite;
+}
+@keyframes dt-dash { to { background-position: 28px 0; } }
+.dt-kicker { margin: 0 0 8px; }
+.dt-class {
+  margin: 0 0 10px;
+  font: 900 clamp(24px, 2.5vw, 36px)/1.05 var(--font-display);
+  font-stretch: 125%;
+  text-transform: uppercase;
+  color: var(--slate);
+}
+.dt-class--fail { color: #8a3b38; }
+.dt-sure { margin: 0 0 6px; color: var(--ink); }
+.dt-plate-note { margin: 0 0 6px; color: var(--ink-soft); font-size: 14px; }
+.dt-source { margin: 10px 0 0; color: #6c6a64; font-size: 12px; }
+.dt-source a { color: inherit; }
+.dt-fail-row { margin: 18px 0 0; }
+
+.dt-pick { margin-top: 24px; padding-top: 20px; border-top: 1.5px solid var(--ink); }
+.dt-pick-title { margin: 0 0 12px; font: 700 12px/1 var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; }
+.dt-pick ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.dt-type {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: 'name tag' 'line tag';
+  align-items: center;
+  gap: 2px 12px;
+  padding: 11px 14px;
+  border-radius: var(--r-frame);
+  box-shadow: 0 0 0 1.5px var(--ink);
+  background: #fbf9f5;
+  color: var(--ink);
+  text-decoration: none;
+  transition: background var(--t-fast), translate var(--t-fast) var(--ease-out);
+}
+.dt-type:hover, .dt-type:focus-visible { background: var(--blush); translate: 4px 0; }
+.dt-type-name { grid-area: name; font: 800 16px/1.2 var(--font-ui); }
+.dt-type-line { grid-area: line; font-size: 13px; color: var(--ink-soft); }
+.dt-type .hp-tag { grid-area: tag; }
+.dt-pick:not([hidden]) li { animation: dt-li 0.6s var(--ease-out) both; }
+.dt-pick li:nth-child(2) { animation-delay: 0.06s; }
+.dt-pick li:nth-child(3) { animation-delay: 0.12s; }
+.dt-pick li:nth-child(4) { animation-delay: 0.18s; }
+.dt-pick li:nth-child(5) { animation-delay: 0.24s; }
+@keyframes dt-li { from { opacity: 0; translate: 20px 0; } }
+
+@media (max-width: 640px) {
+  .dt-card {
+    top: auto;
+    bottom: 12px;
+    left: 12px;
+    width: calc(100% - 24px);
+    translate: none;
+    max-height: 72%;
+    padding: 20px 18px;
+    animation-name: dt-in-up;
+  }
+  @keyframes dt-in-up { from { opacity: 0; translate: 0 30px; } }
+  .dt-back { top: 14px; left: 14px; }
+}
+.hp-still .dt-card, .hp-still .dt-pick li { animation: none; }
+.hp-still .dt-world { transition: opacity 0.2s; scale: 1; }

@@ -1,0 +1,91 @@
+/* Shared pieces used by more than one screen, all prefixed hp-.
+   The button copies the reference's construction (an inked outer frame with
+   clipped corners round a filled slate plate whose fill rises on hover), not
+   its images: three chamfered layers - the ink ring (::before), the paper gap
+   (::after) and the plate (the label span) - so the cut corners stay drawn.
+   Markup: <button class="hp-btn"><span>Label</span></button> */
+
+.hp-btn {
+  --btn-fill: var(--slate);
+  --btn-text: var(--paper);
+  --cut: 9px;
+  position: relative;
+  display: inline-grid;
+  padding: 0;
+  border: 0;
+  background: none;
+  isolation: isolate;
+  transition: transform var(--t-fast) var(--ease-out);
+}
+.hp-btn::before,
+.hp-btn::after,
+.hp-btn > span {
+  clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+}
+.hp-btn::before,
+.hp-btn::after { content: ''; position: absolute; z-index: -1; }
+.hp-btn::before { inset: -6px; background: var(--ink); }
+.hp-btn::after { inset: -4.5px; background: var(--paper); }
+.hp-btn > span {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  padding: 0 28px;
+  background:
+    linear-gradient(var(--ink-soft), var(--ink-soft)) bottom / 100% 0% no-repeat,
+    var(--btn-fill);
+  color: var(--btn-text);
+  font: 700 14px/1 var(--font-ui);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: background-size var(--t-med) var(--ease-out), color var(--t-fast);
+}
+.hp-btn:hover > span,
+.hp-btn:focus-visible > span { background-size: 100% 100%, auto; }
+.hp-btn:active { transform: translateY(1px) scale(0.98); }
+.hp-btn:focus-visible { outline-offset: 9px; }
+.hp-btn[disabled] { opacity: 0.5; cursor: default; }
+.hp-btn--ghost { --btn-fill: var(--paper); --btn-text: var(--ink); }
+.hp-btn--ghost:hover > span, .hp-btn--ghost:focus-visible > span { color: var(--paper); }
+
+/* The cursor hint: a paper disc that trails the pointer with a word in it
+   ("Drag", "Click"), the reference's way of teaching each scene. The system
+   cursor is never replaced; the disc sits beside it. */
+.hp-hint {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: var(--z-hint);
+  width: 76px;
+  height: 76px;
+  margin: -38px 0 0 -38px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 0 0 1.5px var(--ink), 0 6px 18px rgb(43 45 58 / 0.18);
+  color: var(--ink);
+  font: 700 13px/1.1 var(--font-ui);
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  scale: 0.4;
+  transition: opacity var(--t-fast) var(--ease-out), scale var(--t-med) var(--ease-back);
+}
+.hp-hint.is-on { opacity: 1; scale: 1; }
+@media (hover: none) { .hp-hint { display: none; } }
+
+/* Source tag: Measured / Modelled / Estimate, everywhere a number is. */
+.hp-tag {
+  display: inline-block;
+  padding: 3px 10px 2px;
+  border-radius: var(--r-pill);
+  border: 1.5px solid currentColor;
+  font: 700 11px/1.4 var(--font-ui);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.hp-tag--estimate { color: #8a5a2b; background: #f6e7cf; }
+.hp-tag--modelled { color: var(--slate-deep); background: #e3e6f0; }
+.hp-tag--measured { color: #2f6a4f; background: #dcefe3; }
