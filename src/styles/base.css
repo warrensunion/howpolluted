@@ -1,0 +1,7 @@
+/* Global rules only; every screen styles itself under its own prefix. */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #000; color: #fff; }
+body { font-family: system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow: hidden; }
+#app { position: fixed; inset: 0; }
+button, input { font: inherit; color: inherit; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
